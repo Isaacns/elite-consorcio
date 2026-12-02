@@ -241,7 +241,7 @@ table{width:100%;border-collapse:collapse;font-size:.86rem}
 th{text-align:left;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:650;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--surface2);white-space:nowrap}
 td{padding:10px 12px;border-bottom:1px solid var(--border2);color:var(--text);vertical-align:middle}tr:last-child td{border-bottom:0}
 tbody tr:nth-child(even){background:var(--row-alt)}
-tbody tr.clk{cursor:pointer}
+tbody tr.clk{cursor:pointer}tbody tr.clk:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
 @media(hover:hover){tbody tr:hover{background:var(--row-hover)}}
 .badge{display:inline-flex;align-items:center;gap:4px;font-size:.75rem;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;background:var(--neutral-bg);color:var(--neutral)}
 .b-blue{background:var(--gold-soft);color:var(--gold-ink)}.b-ok{background:var(--ok-bg);color:var(--ok)}
@@ -298,6 +298,16 @@ tbody tr.clk{cursor:pointer}
 .inp:focus{outline:0;border-color:var(--focus);box-shadow:0 0 0 3px var(--gold-soft)}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(92vw,480px);background:var(--ink);color:#fff;border:1px solid var(--ink-line);border-left:4px solid var(--gold);padding:12px 16px;border-radius:12px;font-size:.9rem;font-weight:600;z-index:600;box-shadow:var(--shadow-pop);animation:rise .2s ease both}
 .toast.warn{border-left-color:#F59E0B}.toast.danger{background:var(--danger);border-color:var(--danger)}.toast.ok{border-left-color:#22C55E}
+.toast.t-bt{display:flex;align-items:center;gap:12px;padding:6px 6px 6px 16px}.toast .t-m{flex:1;min-width:0}
+.toast .t-a,.toast .t-x{flex:none;min-height:40px;min-width:40px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;background:transparent}
+.toast .t-a{padding:0 14px;color:var(--gold-l);border:1px solid var(--gold)}.toast .t-a:hover{background:rgba(201,168,92,.16)}
+.toast .t-x{padding:0;color:#fff;border:1px solid rgba(255,255,255,.55)}.toast .t-x:hover{background:rgba(255,255,255,.14)}
+.toast .t-a:focus-visible,.toast .t-x:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.toast-mais{position:fixed;left:50%;transform:translateX(-50%);z-index:600;background:var(--ink);color:#fff;border:1px solid var(--ink-line);border-radius:999px;padding:4px 12px;font-size:.78rem;font-weight:700;box-shadow:var(--shadow-pop)}
+.avs{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:.88rem;font-weight:600}
+.avs .ic{flex:none}.avs>span{flex:1 1 240px;min-width:0}.avs b{color:inherit}.avs .btn{flex:none}
+.mais{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:.84rem;color:var(--muted)}
+tbody.mais-mov tr{pointer-events:none}
 .empty{color:var(--muted);font-size:.88rem;padding:8px 2px}
 @media(max-width:920px){
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -306,6 +316,7 @@ tbody tr.clk{cursor:pointer}
 }
 @media(max-width:760px){
   .toast{left:16px;right:16px;bottom:84px;width:auto;max-width:none;transform:none}
+  .toast-mais{left:16px;transform:none}
   .kpi{padding:12px}.kpi .val{font-size:1.25rem}
   .card{padding:16px}
 }
@@ -316,7 +327,7 @@ tbody tr.clk{cursor:pointer}
 .lga-b{position:relative;overflow:hidden;background:#0A0A0B;color:#E9E4DA;padding:48px 40px;display:flex;flex-direction:column;gap:24px;background-image:radial-gradient(90% 70% at 100% 0%,rgba(201,168,92,.2),transparent 60%),radial-gradient(70% 60% at 0% 100%,rgba(168,134,59,.16),transparent 55%)}
 .lg-tile{width:84px;height:84px;border-radius:20px;background:#fff;display:grid;place-items:center;flex:none}
 .lg-tile img{width:66px;height:54px;object-fit:contain;display:block}
-.wm{font-family:'Michroma','Chakra Petch',sans-serif;font-weight:400;font-size:2rem;letter-spacing:.3em;line-height:1;background:linear-gradient(90deg,#A8863B,#C9A85C 45%,#E6D08A);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.wm{font-family:'Michroma','Chakra Petch',sans-serif;font-weight:400;font-size:2rem;letter-spacing:.3em;line-height:1;color:#C9A85C}
 .wm-s{font-size:.78rem;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:#C9CBD1;margin-top:8px}
 .lga-b h1{font-size:2.1rem;font-weight:700;color:#FBF7EF;margin-top:auto}
 .lga-b .lead{font-size:1rem;color:#C9CBD1;max-width:36ch;margin-top:-12px}
@@ -867,7 +878,63 @@ window.APP=(function(){
   function ini(s){var p=String(s||"?").trim().split(/\s+/);return((p[0][0]||"?")+(p[1]?p[1][0]:"")).toUpperCase();}
   function dBR(s){if(!s)return "—";var p=String(s).slice(0,10).split("-");return p.length===3?(p[2]+"/"+p[1]+"/"+p[0]):s;}
   function today(){return new Date().toISOString().slice(0,10);}
-  function toast(m,k){var t=document.createElement("div");t.className="toast "+(k||"");t.setAttribute("role","status");t.setAttribute("aria-live",(k==="danger"?"assertive":"polite"));t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.style.opacity="0";t.style.transition="opacity .4s";},2400);setTimeout(function(){t.remove();},2900);}
+  /* data (AAAA-MM-DD) no horário de Brasília: data pura fica como está; data e hora (UTC do banco) é convertida */
+  function dataSP(v){var s=String(v||"");if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;var d=new Date(v);if(isNaN(d.getTime()))return s.slice(0,10);
+    try{return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).format(d);}catch(_){return s.slice(0,10);}}
+  function hojeSP(){return dataSP(new Date());}
+  /* aviso de erro (danger) fica na tela até a pessoa fechar; os demais somem sozinhos.
+     acao={rot,fn,ms,foco,volta}: botão no aviso (ex.: Desfazer) por ms (pausa com o mouse ou o foco nele).
+     fn devolve false, ou uma promessa que termina em false/erro, para manter o aviso (ex.: gravação que falhou: tenta de novo ali mesmo).
+     foco: o gesto veio do teclado, o foco vai para o botão do aviso. Fechado pelo teclado, o foco volta para volta(), para onde estava
+     ou para o título da tela. Erro igual a um que já está na tela vira um só, com a contagem. */
+  function viaTecla(el){try{return !!(el&&el.matches&&el.matches(":focus-visible"));}catch(_){return false;}}
+  function toast(m,k,acao){
+    var fixo=k==="danger";
+    if(fixo){var ig=[].slice.call(document.querySelectorAll("body>.toast.danger")).filter(function(x){return x._m===m&&!x._fim;})[0];
+      if(ig){ig._n=(ig._n||1)+1;ig.querySelector(".t-m").textContent=m+" ("+ig._n+" vezes)";empilharToasts();return ig;}}
+    var t=document.createElement("div"),dur=acao?(acao.ms||8000):2400,origem=document.activeElement;t._m=m;
+    t.className="toast "+(k||"")+((fixo||acao)?" t-bt":"");t.setAttribute("role",fixo?"alert":"status");t.setAttribute("aria-live",fixo?"assertive":"polite");
+    var s=document.createElement("span");s.className="t-m";s.textContent=m;t.appendChild(s);
+    var fim=function(){if(t._fim)return;t._fim=1;clearTimeout(t._h);
+      if(t._kb){var a=(acao&&acao.volta&&acao.volta())||(origem&&origem!==document.body&&document.contains(origem)&&!origem.disabled?origem:null)||document.querySelector("#view h1,#view h2");
+        if(a){if(!a.hasAttribute("tabindex")&&!/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(a.tagName))a.setAttribute("tabindex","-1");a.focus();}}
+      t.style.opacity="0";t.style.transition="opacity .4s";setTimeout(function(){t.remove();empilharToasts();},400);};
+    var arma=function(ms){clearTimeout(t._h);t._h=0;if(!t._fim&&!t._ocup&&!fixo&&!t._oc){var d=typeof ms==="number"?ms:dur;t._ate=performance.now()+d;t._h=setTimeout(fim,d);}},pausa=function(){clearTimeout(t._h);t._h=0;};
+    /* aviso com ação (Desfazer) que aguarda fora da pilha à vista: o prazo pausa e volta com o tempo que faltava (pelo menos 3 s) */
+    if(acao&&!fixo){t._acao=1;
+      t._oculta=function(){if(t._oc)return;t._resta=t._h?Math.max(0,t._ate-performance.now()):null;pausa();t._oc=1;};
+      t._volta=function(){if(!t._oc)return;t._oc=0;arma(t._resta!=null?Math.max(t._resta,3000):dur);t._resta=null;};}
+    if(acao){var b=document.createElement("button");b.type="button";b.className="t-a";b.textContent=acao.rot;
+      b.onclick=function(){var kb=viaTecla(b),r=acao.fn(b);
+        if(r&&typeof r.then==="function"){t._ocup=1;pausa();
+          r.then(function(ok){t._ocup=0;if(ok!==false){t._kb=kb;fim();}else{if(kb)b.focus();arma();}},function(){t._ocup=0;if(kb)b.focus();arma();});}
+        else if(r!==false){t._kb=kb;fim();}};
+      t.appendChild(b);}
+    if(fixo){var x=document.createElement("button");x.type="button";x.className="t-x";x.setAttribute("aria-label","Fechar aviso");x.innerHTML=ic("x");x.onclick=function(){t._kb=viaTecla(x);fim();};t.appendChild(x);}
+    document.body.appendChild(t);empilharToasts();
+    if(!fixo){arma();
+      if(acao){t.addEventListener("mouseenter",pausa);t.addEventListener("mouseleave",arma);t.addEventListener("focusin",pausa);t.addEventListener("focusout",arma);}}
+    if(acao&&acao.foco)b.focus();
+    return t;
+  }
+  /* vários avisos ao mesmo tempo: o mais novo embaixo, os anteriores sobem; até 3 à vista. As vagas vão primeiro ao aviso
+     com o foco e ao aviso mais novo (o retorno do gesto que a pessoa acabou de fazer), depois aos avisos com ação no prazo
+     (Desfazer), depois aos de erro e por fim aos demais; o mais novo primeiro em cada grupo. Os outros aguardam (voltam
+     quando um aviso fecha; o Desfazer que aguarda fica com o prazo pausado) e o selo "+N avisos anteriores" fica no alto da pilha. */
+  var TOAST_MAX=3;
+  function empilharToasts(){var ts=document.querySelectorAll("body>.toast"),y=null,ocultos=0,ae=document.activeElement,nv=-1;
+    for(var j=ts.length-1;j>=0;j--)if(!ts[j]._fim){nv=j;break;}
+    var ord=[].map.call(ts,function(t,i){return {t:t,i:i,p:t.contains(ae)?0:i===nv?1:(t._acao&&!t._fim)?2:/\bdanger\b/.test(t.className)?3:4};})
+      .sort(function(a,b){return a.p-b.p||b.i-a.i;});
+    ord.forEach(function(o,k){o.t._vis=k<TOAST_MAX;});
+    for(var i=ts.length-1;i>=0;i--){var t=ts[i];
+      if(!t._vis){if(t._oculta)t._oculta();t.style.display="none";ocultos++;continue;}
+      t.style.display="";if(t._volta)t._volta();
+      if(y==null){t.style.bottom="";y=parseFloat(getComputedStyle(t).bottom)||24;}else t.style.bottom=y+"px";y+=t.getBoundingClientRect().height+8;}
+    var sm=document.getElementById("toastMais");
+    if(ocultos){if(!sm){sm=document.createElement("div");sm.id="toastMais";sm.className="toast-mais";document.body.appendChild(sm);}
+      sm.textContent="+"+ocultos+(ocultos===1?" aviso anterior":" avisos anteriores");sm.style.bottom=y+"px";}
+    else if(sm)sm.remove();}
   function v(id){var e=document.getElementById(id);return e?e.value:"";}
   function isGestor(){return S.member&&(S.member.papel==="gestor"||S.member.papel==="admin");}
   function memberNome(id){var m=S.members.find(function(x){return x.id===id;});return m?(m.nome||"—"):"—";}
@@ -921,9 +988,21 @@ window.APP=(function(){
     var q=tbl("co_"+t).select("*").eq("org_id",S.org.id),j=JANELA[t];
     if(j&&j.dias){var d=new Date();d.setDate(d.getDate()-j.dias);q=q.gte(j.col,d.toISOString().slice(0,10));}
     if(j&&j.lim){q=q.order(j.ord,{ascending:false}).limit(j.lim);}
-    if(t==="clientes"){var d30=new Date();d30.setDate(d30.getDate()-30);q=q.or("lead_etapa.is.null,lead_etapa.neq.suspeito,created_at.gte."+d30.toISOString().slice(0,10));}
+    if(t==="vendas")return lerPaginas(function(){return tbl("co_vendas").select("*").eq("org_id",S.org.id).order("id",{ascending:true});}).then(function(r){ S[t]=r.data||[]; });
+    if(t==="clientes"){var d30r=new Date();d30r.setDate(d30r.getDate()-30);
+      lerPaginas(function(){return tbl("co_clientes").select("id,telefone,email,canal,created_at").eq("org_id",S.org.id).eq("lead_etapa","suspeito").lte("created_at",d30r.toISOString().slice(0,10)).order("id",{ascending:true});})
+        .then(function(r){S.clientesRevisar=r&&!r.error?(r.data||[]):[];},function(){S.clientesRevisar=[];});}
+    if(t==="clientes")return lerPaginas(function(){var d30=new Date();d30.setDate(d30.getDate()-30);
+      return tbl("co_clientes").select("*").eq("org_id",S.org.id).or("lead_etapa.is.null,lead_etapa.neq.suspeito,created_at.gte."+d30.toISOString().slice(0,10)).order("id",{ascending:true});}).then(function(r){ S[t]=r.data||[]; });
     return q.then(function(r){ S[t]=r.data||[]; });
   }
+  /* leitura em páginas de 1000 (o teto por resposta do servidor): repete com .range até vir uma página incompleta.
+     mk() monta a mesma consulta a cada página (ordem estável por id). Erro em qualquer página devolve o erro, como uma leitura única. */
+  var PAG_SRV=1000;
+  function lerPaginas(mk){var tudo=[];
+    function unicos(l){var v={};return l.filter(function(x){if(!x||x.id==null)return true;if(v[x.id])return false;v[x.id]=1;return true;});}
+    function pag(de){return mk().range(de,de+PAG_SRV-1).then(function(r){if(r.error)return r;var d=r.data||[];tudo=tudo.concat(d);return d.length<PAG_SRV?{data:unicos(tudo),error:null}:pag(de+PAG_SRV);});}
+    return pag(0);}
   /* trava o Salvar do modal durante a gravação (evita duplo toque = registro duplicado) */
   function salvando(on){var b=document.getElementById("mSave");if(!b)return;b.disabled=!!on;b.textContent=on?"Salvando…":"Salvar";}
   /* trava de ação rápida (grava sem modal): no clique o botão fica desabilitado e em espera na hora,
@@ -973,7 +1052,9 @@ window.APP=(function(){
       }
     }
     if(cols.length<=2)return;
-    Array.prototype.forEach.call(tb.tBodies,function(bd){Array.prototype.forEach.call(bd.rows,function(tr){var c=0;
+    Array.prototype.forEach.call(tb.tBodies,function(bd){Array.prototype.forEach.call(bd.rows,function(tr){rotularLinha(tr,cols);});});
+  }
+  function rotularLinha(tr,cols){var c=0;
       Array.prototype.forEach.call(tr.cells,function(td){var sp=td.colSpan||1,l=cols[c]||"";
         if(!td.hasAttribute("data-l")&&!td.classList.contains("tm")&&!td.classList.contains("ta")){
           if(c===0||sp>=cols.length){td.classList.add("tm");
@@ -981,12 +1062,12 @@ window.APP=(function(){
           else if(!l||/^a[çc][õo]es$/i.test(l))td.classList.add("ta");
           else td.setAttribute("data-l",l);
         }
-        c+=sp;});});});
+        c+=sp;});
   }
   function rotularTabelas(n){
     if(!n||n.nodeType!==1)return;
     if(n.tagName==="TABLE"){rotularTabela(n);return;}
-    var t=n.closest&&n.closest("table");if(t){rotularTabela(t);return;}   /* linhas novas numa tabela existente */
+    var t=n.closest&&n.closest("table");if(t){if(n.tagName==="TR"&&t._cols){if(t._cols.length>2)rotularLinha(n,t._cols);}else rotularTabela(t);return;}   /* linhas novas numa tabela existente: só a linha nova */
     var ts=n.getElementsByTagName("table");for(var i=0;i<ts.length;i++)rotularTabela(ts[i]);
   }
   function loadAll(){
@@ -1151,7 +1232,7 @@ window.APP=(function(){
 
   /* ============ TELAS NOVAS — renders provisórios da etapa 1 (a etapa 2 constrói) ============ */
   /* Regra da parceria num único objeto: ajuste aqui quando as decisões da parceria fecharem. */
-  var PARCERIA={pct:15,janelaDias:90};
+  var PARCERIA={pct:15,janelaDias:90,novasMeses:12};
   /* Início · Meu dia: o que pede atenção hoje, só com os dados já carregados em S (somente leitura,
      exceto "Já falei"/WhatsApp, que usam leadEtapa com a checagem própria). Cada bloco respeita can() do módulo dono. */
   function diasAtras(iso){return Math.round((new Date(today()+"T00:00:00")-new Date(String(iso).slice(0,10)+"T00:00:00"))/86400000);}
@@ -1239,7 +1320,7 @@ window.APP=(function(){
     var col=function(a){return '<div class="stack">'+a.join("")+'</div>';};
     var blocos=(esq.length&&dir.length)?'<div class="grid g-11 g-top">'+col(esq)+col(dir)+'</div>':(esq.length||dir.length)?col(esq.concat(dir)):"";
     document.getElementById("view").innerHTML='<section class="hero dk"><div class="hero-t"><span class="hero-av" aria-hidden="true">'+esc(ini(nm))+'</span><div><h1>'+sauda+', '+esc(first)+'</h1><p class="hero-d">'+esc(data)+'</p></div></div>'+
-      (frase?'<p class="hero-f">'+frase+'</p>':'')+(hk?'<div class="hero-k">'+hk+'</div>':'')+'</section>'+blocos;
+      (frase?'<p class="hero-f">'+frase+'</p>':'')+(hk?'<div class="hero-k">'+hk+'</div>':'')+'</section>'+avisoSuspeitos()+blocos;
   }
   /* Abre a ficha/contrato a partir do Meu dia: entra pelo módulo dono (Comercial), para que S._cur e a trava de
      escrita sejam as mesmas de quem abre pela lista; o botão de voltar leva de volta ao Meu dia. */
@@ -1257,41 +1338,115 @@ window.APP=(function(){
   /* Financeiro: a aba Parceria tem tela própria (renderFinanceiro desvia para ela). */
   function renderFinanceiroArea(){renderFinanceiro();}
   /* Financeiro · Parceria — venda da parceria = venda fechada cujo cliente chegou com origem rastreada
-     (canal preenchido, fora indicação e carteira) e foi cadastrado até PARCERIA.janelaDias antes do fechamento.
+     (Instagram, Facebook, Google, TikTok, WhatsApp ou site; indicação, carteira e demais origens ficam fora) e foi cadastrado até PARCERIA.janelaDias antes do fechamento.
+     Novas cotas: depois de uma primeira venda dentro da regra, as vendas seguintes do mesmo cliente contam
+     até PARCERIA.novasMeses meses a partir do cadastro (no mesmo dia do ano seguinte já ficam 100% com a Elite).
      O sistema guarda a comissão TOTAL da venda; a parceria paga sobre parcela recebida — por isso tudo aqui é previsão. */
-  var PARC_FORA=["indicacao","carteira"];
-  function parceriaDados(){
-    var r=finRange(),ok=[],fora=0;
+  /* só estas origens contam (lista permitida); indicação, carteira e qualquer outra origem ficam 100% com a Elite */
+  var PARC_ORIGENS=["instagram","facebook","google","tiktok","whatsapp","site"];
+  function normCanal(v){return String(v||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+  /* cadastros da mesma pessoa (mesmo telefone ou e-mail) formam um grupo. O grupo só TIRA venda da conta, nunca coloca:
+     a venda conta se contar olhando só o cadastro dela E também olhando o grupo (data e origem do 1º cadastro).
+     Os envios "A revisar" com mais de 30 dias ficam fora da lista de clientes, mas entram na montagem dos grupos (S.clientesRevisar). */
+  function parcChaveTel(v){
+    var d=String(v||"").replace(/\D/g,"").replace(/^0+/,"");
+    if((d.length===12||d.length===13)&&d.indexOf("55")===0)d=d.slice(2);
+    if(d.length<10||d.length>11)return "";
+    var k=d.slice(0,2)+d.slice(-8);            /* DDD + 8 últimos dígitos: o 9 da frente não separa a mesma pessoa */
+    if(/^(\d)\1+$/.test(d.slice(2))||/^(\d)\1+$/.test(d.slice(-8)))return "";   /* número genérico (99999999, 00000000) */
+    return k;
+  }
+  /* cadastros que formam os grupos: os clientes carregados + os envios "A revisar" antigos (só id, contato, origem e data) */
+  function parcLista(){var ids={};S.clientes.forEach(function(c){ids[c.id]=1;});
+    return S.clientes.concat((S.clientesRevisar||[]).filter(function(c){return !ids[c.id];}));}
+  function parcPessoas(lista){
+    var L=lista||parcLista(),pai={},chaveDono={};
+    function raiz(id){while(pai[id]!==id){pai[id]=pai[pai[id]];id=pai[id];}return id;}
+    L.forEach(function(c){pai[c.id]=c.id;});
+    L.forEach(function(c){
+      var tel=parcChaveTel(c.telefone),em=String(c.email||"").trim().toLowerCase(),ch=[];
+      if(tel)ch.push("t:"+tel);if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))ch.push("e:"+em);
+      ch.forEach(function(k){if(chaveDono[k]){var a=raiz(chaveDono[k]),b=raiz(c.id);if(a!==b)pai[b]=a;}else chaveDono[k]=c.id;});
+    });
+    var prim={},qtd={};function ts(c){var n=c.created_at?new Date(c.created_at).getTime():NaN;return isNaN(n)?Infinity:n;}
+    L.forEach(function(c){var g=raiz(c.id),p=prim[g];qtd[g]=(qtd[g]||0)+1;
+      if(!p||ts(c)<ts(p))prim[g]=c;});
+    var out={};L.forEach(function(c){var g=raiz(c.id);out[c.id]={g:g,prim:prim[g],n:qtd[g]};});
+    return out;
+  }
+  /* true quando a mudança (excluir ou trocar contato) separa cadastros que hoje são da mesma pessoa ou troca o 1º cadastro deles */
+  function parcRompeGrupo(antes,depois){
+    var A=parcPessoas(antes),D=parcPessoas(depois);
+    return antes.some(function(k){var a=A[k.id];if(!a||a.n<2||!D[k.id])return false;
+      var p=a.prim.id;if(!D[p])return true;return D[k.id].g!==D[p].g||D[k.id].prim.id!==p;});
+  }
+  /* cada cliente sozinho (sem juntar cadastros) */
+  function parcSozinhos(){var out={};S.clientes.forEach(function(c){out[c.id]={g:c.id,prim:c,n:1};});return out;}
+  function parcBase(x,pess){
+    var c=S.clientes.find(function(k){return k.id===x.cliente_id;}),pe=c&&pess[c.id],p1=pe?pe.prim:null;
+    var canal=normCanal(p1&&p1.canal);
+    var cad=p1&&p1.created_at?dataSP(p1.created_at):"",fe=x.data_fechamento?dataSP(x.data_fechamento):"";
+    var dias=cad&&fe?Math.round((new Date(fe+"T00:00:00")-new Date(cad+"T00:00:00"))/86400000):-1;
+    return {c:c,p1:p1,g:pe?pe.g:"",canal:canal,cad:cad,fe:fe,dias:dias,rastreada:PARC_ORIGENS.indexOf(canal)>=0};
+  }
+  function centavos(v){return Math.round((+v||0)*100);}
+  /* data-limite das novas cotas: o mesmo dia, PARCERIA.novasMeses depois do cadastro (exclusive) */
+  function parcLimiteNovas(cad){var p=cad.split("-").map(Number),d=new Date(p[0],p[1]-1+PARCERIA.novasMeses,p[2]);
+    return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+  /* classifica as vendas fechadas por um agrupamento: {idVenda: {conta, nova, b}} */
+  function parcClassifica(pess){
+    var primeira={},res={};
+    /* 1ª venda dentro da regra de cada grupo, em todo o histórico (não só no período) */
     S.vendas.forEach(function(x){
+      if(x.etapa!=="fechado"||!x.data_fechamento)return;
+      var b=parcBase(x,pess);if(!b.c||!b.rastreada||b.dias<0||b.dias>PARCERIA.janelaDias)return;
+      if(!primeira[b.g]||b.fe<primeira[b.g])primeira[b.g]=b.fe;
+    });
+    S.vendas.forEach(function(x){
+      if(x.etapa!=="fechado"||!x.data_fechamento)return;
+      var b=parcBase(x,pess),ok=!!b.c&&b.rastreada&&b.dias>=0;
+      var naJanela=ok&&b.dias<=PARCERIA.janelaDias;
+      var novaCota=ok&&!naJanela&&!!primeira[b.g]&&primeira[b.g]<=b.fe&&b.fe<parcLimiteNovas(b.cad);
+      res[x.id]={conta:naJanela||novaCota,nova:novaCota,b:b};
+    });
+    return res;
+  }
+  function parceriaDados(){
+    var r=finRange(),ok=[],fora=0,semData=0,G=parcClassifica(parcPessoas()),A=parcClassifica(parcSozinhos());
+    S.vendas.forEach(function(x){
+      if(x.etapa==="fechado"&&!x.data_fechamento){semData++;return;}
       if(x.etapa!=="fechado"||!finIn(x.data_fechamento))return;
-      var c=S.clientes.find(function(k){return k.id===x.cliente_id;}),canal=String((c&&c.canal)||"").toLowerCase();
-      var cad=c&&c.created_at?String(c.created_at).slice(0,10):"",fe=String(x.data_fechamento).slice(0,10);
-      var dias=cad?Math.round((new Date(fe+"T00:00:00")-new Date(cad+"T00:00:00"))/86400000):-1;
-      if(!canal||PARC_FORA.indexOf(canal)>=0||dias<0||dias>PARCERIA.janelaDias){fora++;return;}
-      var cp=(S.campanhas||[]).find(function(k){return k.id===c.campanha_id;});
-      var com=+x.comissao||0;
-      ok.push({mes:fe.slice(0,7),cli:c.nome||"—",cliId:c.id,canal:canalInfo(canal).n,camp:cp?cp.nome:(c.utm_campaign||""),cad:cad,fe:fe,
-        cred:+x.valor_credito||0,com:com,viz:Math.round(com*PARCERIA.pct)/100});
+      var g=G[x.id],a=A[x.id];
+      if(!g||!a||!g.conta||!a.conta){fora++;return;}
+      var b=g.b,c=b.c,p1=b.p1||c;
+      var cp=(S.campanhas||[]).find(function(k){return k.id===p1.campanha_id;});
+      /* conta em centavos inteiros: 15% arredondado ao centavo (meio centavo para cima) */
+      var comC=centavos(x.comissao),vizC=Math.round(comC*PARCERIA.pct/100);
+      ok.push({mes:b.fe.slice(0,7),cli:c.nome||"—",cliId:c.id,canal:canalInfo(b.canal).n,camp:cp?cp.nome:(p1.utm_campaign||""),cad:b.cad,fe:b.fe,
+        credC:centavos(x.valor_credito),comC:comC,vizC:vizC,cred:centavos(x.valor_credito)/100,com:comC/100,viz:vizC/100,nova:g.nova||a.nova});
     });
     ok.sort(function(a,b){return b.fe.localeCompare(a.fe)||a.cli.localeCompare(b.cli);});
-    var t={n:ok.length,cred:0,com:0,viz:0};ok.forEach(function(v){t.cred+=v.cred;t.com+=v.com;t.viz+=v.viz;});
-    return {r:r,lista:ok,t:t,fora:fora};
+    var tc={cred:0,com:0,viz:0};ok.forEach(function(v){tc.cred+=v.credC;tc.com+=v.comC;tc.viz+=v.vizC;});
+    var t={n:ok.length,cred:tc.cred/100,com:tc.com/100,viz:tc.viz/100,elite:(tc.com-tc.viz)/100};
+    return {r:r,lista:ok,t:t,fora:fora,semData:semData};
   }
   var _MESX=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
   function mesExtenso(ym){var p=String(ym).split("-");var m=_MESX[Number(p[1])-1]||"";return m.charAt(0).toUpperCase()+m.slice(1)+" de "+p[0];}
   function parceriaRegras(){return '<ul class="regras">'+
-      '<li>Conta como venda da parceria a venda fechada de um cliente que chegou com origem rastreada (anúncio, Instagram, Google, site ou WhatsApp).</li>'+
+      '<li>Conta como venda da parceria a venda fechada de um cliente que chegou com origem rastreada: Instagram, Facebook, Google, TikTok, WhatsApp ou site (com ou sem simulador). Indicação e carteira seguem 100% com a Elite.</li>'+
       '<li>O cliente precisa ter sido cadastrado até '+PARCERIA.janelaDias+' dias antes do fechamento.</li>'+
+      '<li>Depois dessa primeira venda, as novas cotas do mesmo cliente contam por '+PARCERIA.novasMeses+' meses a partir do primeiro cadastro.</li>'+
+      '<li>Cadastros repetidos da mesma pessoa (mesmo telefone ou e-mail) contam pela data e pela origem do primeiro cadastro; a venda precisa estar num cadastro de origem rastreada.</li>'+
       '<li>A parte VIZIO é de '+PARCERIA.pct+'% da comissão; a parte Elite, de '+(100-PARCERIA.pct)+'%.</li></ul>';}
   function renderParceria(){
     if(!isGestor()){go("inicio");return;}
-    var d=parceriaDados(),t=d.t,elite=t.com-t.viz,pct=PARCERIA.pct;
+    var d=parceriaDados(),t=d.t,elite=t.elite,pct=PARCERIA.pct;
     var html=topbar("Parceria","Parceria Elite + VIZIO: "+pct+"% da comissão das vendas que chegaram pela captação rastreada.","")+
       finBarra({cons:false,exp:d.lista.length?[["finCSVParceria","Exportar CSV"]]:[]});
     if(!d.lista.length){
       html+='<section class="card" aria-labelledby="pvT"><div class="card-h"><h2 id="pvT">Como a parceria é calculada</h2><span class="pill gold">'+ic("shield")+'Visível ao gestor</span></div>'+
         '<p class="card-s">As vendas da parceria deste período aparecem aqui assim que a primeira se encaixar na regra, com a previsão dos '+pct+'%.</p>'+parceriaRegras()+
-        (d.fora?'<p class="card-s" style="margin-top:12px">'+d.fora+(d.fora===1?" venda fechada no período segue fora da regra":" vendas fechadas no período seguem fora da regra")+' (origem a registrar, indicação, carteira ou cadastro anterior à janela).</p>':'')+'</section>';
+        (d.fora?'<p class="card-s" style="margin-top:12px">'+d.fora+(d.fora===1?" venda fechada no período segue fora da regra":" vendas fechadas no período seguem fora da regra")+' (origem a registrar ou fora das rastreadas, indicação, carteira, cadastro anterior à janela de '+PARCERIA.janelaDias+' dias ou nova cota depois de '+PARCERIA.novasMeses+' meses).</p>':'')+(d.semData?'<p class="card-s" style="margin-top:8px">'+d.semData+(d.semData===1?" venda fechada aguarda":" vendas fechadas aguardam")+' a data de fechamento para entrar na conta.</p>':'')+'</section>';
       document.getElementById("view").innerHTML=html;return;
     }
     var rot="previsão sobre a comissão total";
@@ -1307,16 +1462,16 @@ window.APP=(function(){
         '<p class="card-s">'+(finSt().per==="tudo"?"Todo o histórico":dBR(d.r.from)+' a '+dBR(d.r.to))+' · '+rot+' da venda.</p>'+
         '<svg class="split" viewBox="0 0 100 14" preserveAspectRatio="none" role="img" aria-label="Da comissão das vendas da parceria, '+pct+'% para a VIZIO e '+(100-pct)+'% para a Elite"><rect class="b" width="100" height="14"/><rect class="a" width="'+pct+'" height="14"/></svg>'+
         '<div class="pleg"><span><i></i>VIZIO · '+BRL(t.viz)+'</span><span class="e"><i></i>Elite · '+BRL(elite)+'</span></div>'+
-        (d.fora?'<p class="card-s" style="margin-top:12px">'+d.fora+(d.fora===1?" venda fechada no período ficou fora da regra":" vendas fechadas no período ficaram fora da regra")+' (origem a registrar, indicação, carteira ou cadastro anterior à janela de '+PARCERIA.janelaDias+' dias).</p>':'')+'</section>'+
+        (d.fora?'<p class="card-s" style="margin-top:12px">'+d.fora+(d.fora===1?" venda fechada no período ficou fora da regra":" vendas fechadas no período ficaram fora da regra")+' (origem a registrar ou fora das rastreadas, indicação, carteira, cadastro anterior à janela de '+PARCERIA.janelaDias+' dias ou nova cota depois de '+PARCERIA.novasMeses+' meses).</p>':'')+(d.semData?'<p class="card-s" style="margin-top:8px">'+d.semData+(d.semData===1?" venda fechada aguarda":" vendas fechadas aguardam")+' a data de fechamento para entrar na conta.</p>':'')+'</section>'+
       '<section class="card dest" aria-labelledby="peT"><div class="card-h"><h2 id="peT">Próxima etapa</h2><span class="chip soft">'+ic("clock")+'</span></div>'+
         '<p class="card-s" style="color:var(--gold-ink)">O extrato mensal por parcela recebida entra na próxima etapa, com o lançamento de cada parcela de comissão.</p>'+
         '<p class="card-s" style="color:var(--gold-ink)">Até lá, os valores desta tela são previsão sobre a comissão total de cada venda.</p></section>'+
       '</div>';
     var porMes={};d.lista.forEach(function(v){(porMes[v.mes]=porMes[v.mes]||[]).push(v);});
-    var linhas=Object.keys(porMes).sort().reverse().map(function(m){var vs=porMes[m],sv=vs.reduce(function(s,v){return s+v.viz;},0);
+    var linhas=Object.keys(porMes).sort().reverse().map(function(m){var vs=porMes[m],sv=vs.reduce(function(s,v){return s+v.vizC;},0)/100;
       return '<tr class="mes"><td colspan="6" class="tm">'+esc(mesExtenso(m))+' · '+vs.length+(vs.length===1?" venda":" vendas")+'</td><td class="num r" data-l="'+pct+'% VIZIO">'+BRL(sv)+'</td></tr>'+
         vs.map(function(v){return '<tr><td class="tm"><button type="button" class="linkcli" onclick="APP.abrirCli(\''+v.cliId+'\')">'+esc(v.cli)+'<span class="sr"> (abrir a ficha)</span></button></td><td data-l="Canal">'+esc(v.canal)+(v.camp?'<small>'+esc(v.camp)+'</small>':'')+'</td>'+
-          '<td class="num" data-l="Cadastro">'+dBR(v.cad)+'</td><td class="num" data-l="Fechamento">'+dBR(v.fe)+'</td><td class="num r" data-l="Crédito">'+BRL(v.cred)+'</td><td class="num r" data-l="Comissão">'+BRL(v.com)+'</td><td class="num r" data-l="'+pct+'% VIZIO"><b class="v-head">'+BRL(v.viz)+'</b></td></tr>';}).join("");}).join("");
+          '<td class="num" data-l="Cadastro">'+dBR(v.cad)+'</td><td class="num" data-l="Fechamento">'+dBR(v.fe)+(v.nova?'<small>nova cota · '+PARCERIA.novasMeses+' meses</small>':'')+'</td><td class="num r" data-l="Crédito">'+BRL(v.cred)+'</td><td class="num r" data-l="Comissão">'+BRL(v.com)+'</td><td class="num r" data-l="'+pct+'% VIZIO"><b class="v-head">'+BRL(v.viz)+'</b></td></tr>';}).join("");}).join("");
     html+='<section class="card" aria-labelledby="ptT"><div class="card-h"><h2 id="ptT">Vendas da parceria</h2><span class="pill num">'+t.n+(t.n===1?" venda":" vendas")+'</span></div>'+
         '<p class="card-s">Agrupadas pelo mês do fechamento. Valores em previsão sobre a comissão total da venda.</p>'+
         '<div class="card-b tw"><table><caption class="sr">Vendas da parceria com canal, campanha, datas, crédito, comissão e parte VIZIO</caption><thead><tr><th>Cliente</th><th>Canal e campanha</th><th>Cadastro</th><th>Fechamento</th><th class="r">Crédito</th><th class="r">Comissão</th><th class="r">'+pct+'% VIZIO</th></tr></thead><tbody>'+linhas+
@@ -1324,8 +1479,8 @@ window.APP=(function(){
       '<section class="card" aria-labelledby="prT"><h2 id="prT">Como a parceria é calculada</h2>'+parceriaRegras()+'</section>';
     document.getElementById("view").innerHTML=html;
   }
-  function finCSVParceria(){if(!isGestor())return;var d=parceriaDados(),rows=[["Mês do fechamento","Cliente","Canal","Campanha","Cadastro","Fechamento","Crédito","Comissão total","Parte VIZIO ("+PARCERIA.pct+"%, previsão)"]];
-    d.lista.slice().reverse().forEach(function(v){rows.push([mesExtenso(v.mes),v.cli,v.canal,v.camp,dBR(v.cad),dBR(v.fe),String(v.cred).replace(".",","),String(v.com).replace(".",","),String(v.viz).replace(".",",")]);});
+  function finCSVParceria(){if(!isGestor())return;var d=parceriaDados(),rows=[["Mês do fechamento","Cliente","Canal","Campanha","Cadastro","Fechamento","Crédito","Comissão total","Parte VIZIO ("+PARCERIA.pct+"%, previsão)","Regra"]];
+    d.lista.slice().reverse().forEach(function(v){rows.push([mesExtenso(v.mes),v.cli,v.canal,v.camp,dBR(v.cad),dBR(v.fe),(v.credC/100).toFixed(2).replace(".",","),(v.comC/100).toFixed(2).replace(".",","),(v.vizC/100).toFixed(2).replace(".",","),v.nova?"Nova cota ("+PARCERIA.novasMeses+" meses)":"Até "+PARCERIA.janelaDias+" dias"]);});
     baixarCSV("parceria_"+d.r.from+"_a_"+d.r.to+".csv",rows);}
   /* Administração · Novidades (aba): a mesma lista do menu do usuário. */
   function renderNovidades(){
@@ -1548,6 +1703,7 @@ window.APP=(function(){
       if(sortk==="carteira")return creditoGestaoCli(b.id)-creditoGestaoCli(a.id);
       var fa=foupPrio(a),fb=foupPrio(b);if(fa!==fb)return fa-fb;return String(a.nome||"").localeCompare(String(b.nome||""));
     });
+    var nVis=Math.min(lista.length,S._cliN||PAG_LISTA);
     var ativos=S.clientes.filter(function(c){return (c.status||"ativo")==="ativo";}).length;
     var leads=S.clientes.filter(function(c){return (c.status||"")==="lead";}).length;
     var contemp=S.clientes.filter(function(c){return contempladoCli(c.id);}).length;
@@ -1572,14 +1728,17 @@ window.APP=(function(){
         kpi("Crédito sob gestão",BRL(carteira),"carteira ativa","")+
       '</div>'+
       '<div class="card"><div class="tools">'+
-        '<input placeholder="Buscar nome, telefone, cidade…" value="'+esc(S._qcli||"")+'" oninput="APP.qcli(this.value)">'+
+        '<input id="cliBusca" placeholder="Buscar nome, telefone, cidade…" value="'+esc(S._qcli||"")+'" oninput="APP.qcli(this.value)">'+
         '<select onchange="APP.cliFiltro(\'st\',this.value)"><option value="">Todos os status</option>'+optSt("lead","Lead")+optSt("ativo","Ativo")+optSt("inativo","Inativo")+optSt("perdido","Perdido")+'</select>'+
         selTag+selOrigem+selAdm+
         '<select onchange="APP.cliFiltro(\'cn\',this.value)"><option value="">Todos os consultores</option>'+optCn+'</select>'+
         selSort+
         '<span class="pill">'+lista.length+' cliente(s)</span></div>'+
-      '<table><thead><tr><th>Cliente</th><th>Status</th><th>Saúde</th><th>Carteira</th><th>Próxima ação</th><th>Consultor</th><th>Ações</th></tr></thead><tbody>'+
-      (lista.length?lista.map(function(c){
+      '<table><thead><tr><th>Cliente</th><th>Status</th><th>Saúde</th><th>Carteira</th><th>Próxima ação</th><th>Consultor</th><th>Ações</th></tr></thead><tbody id="cliMaisL">'+
+      (lista.length?lista.slice(0,nVis).map(linhaCli).join(""):'<tr><td colspan="7" class="empty">Os clientes deste filtro aparecem aqui. Ajuste a busca ou clique em <b>Novo cliente</b>.</td></tr>')+'</tbody></table>'+rodapeMais(nVis,lista.length,"maisCli","cliMais")+'</div>';
+    S._cliLista=lista;
+  }
+  function linhaCli(c){
         var ct=contratosCli(c.id), sa=saudeCli(c.id);
         var chips=[origemChip(c)].concat((c.tags||[]).map(function(t){return '<span class="badge b-vio" style="font-size:.75rem;padding:2px 6px">'+esc(t)+'</span>';})).filter(Boolean).join(" ");
         var pa=c.proxima_acao?('<div style="max-width:240px"><span class="badge '+foupClass(c)+'" style="font-size:.75rem;padding:2px 6px">'+dBR(c.proxima_data)+'</span> <span style="color:var(--text);font-size:.8rem">'+esc(c.proxima_acao.length>44?c.proxima_acao.slice(0,44)+"…":c.proxima_acao)+'</span></div>'):'<span style="color:var(--muted2);font-size:.8rem">—</span>';
@@ -1590,11 +1749,12 @@ window.APP=(function(){
           '<td>'+pa+'</td>'+
           '<td>'+esc(memberNome(c.consultor_id))+'</td>'+
           '<td onclick="event.stopPropagation()">'+qaCliente(c)+'<button class="act" title="Abrir ficha" aria-label="Abrir a ficha de '+esc(c.nome)+'" onclick="APP.abrirCli(\''+c.id+'\')">'+ic("arrow-right")+'</button></td></tr>';
-      }).join(""):'<tr><td colspan="7" class="empty">Os clientes deste filtro aparecem aqui. Ajuste a busca ou clique em <b>Novo cliente</b>.</td></tr>')+'</tbody></table></div>';
   }
-  function qcli(x){S._qcli=x;renderClientes();}
-  function cliFiltro(campo,val){if(campo==="st")S._cliSt=val;else if(campo==="cn")S._cliCn=val;else if(campo==="or")S._cliOr=val;else if(campo==="tag")S._cliTag=val;else if(campo==="adm")S._cliAdm=val;renderClientes();}
-  function cliSort(val){S._cliSort=val;renderClientes();}
+  function maisCli(b){emEspera(b,"Carregando…",function(){maisLinhas("_cliN",S._cliLista,linhaCli,"cliMais",renderClientes);});}
+  function qcli(x){S._qcli=x;S._cliN=0;renderClientes();
+    var i=document.getElementById("cliBusca");if(i){i.focus();var L=i.value.length;try{i.setSelectionRange(L,L);}catch(_){}}}   /* a busca segue com o foco enquanto se digita (como na Captação) */
+  function cliFiltro(campo,val){if(campo==="st")S._cliSt=val;else if(campo==="cn")S._cliCn=val;else if(campo==="or")S._cliOr=val;else if(campo==="tag")S._cliTag=val;else if(campo==="adm")S._cliAdm=val;S._cliN=0;renderClientes();}
+  function cliSort(val){S._cliSort=val;S._cliN=0;renderClientes();}
 
   /* ---- Ficha 360 do cliente ---- */
   /* a ficha guarda de onde veio (área/aba, ou o contrato aberto) para o botão de voltar; a aba de origem segue marcada */
@@ -1752,12 +1912,18 @@ window.APP=(function(){
         var tags=(v("c_tags")||"").split(",").map(function(s){return s.trim();}).filter(function(s){return s;});
         var obj={nome:nome,telefone:v("c_tel")||null,email:v("c_email")||null,cpf:v("c_cpf")||null,cidade:v("c_cidade")||null,
           data_nascimento:v("c_nasc")||null,origem:v("c_origem")||null,consultor_id:v("c_cons")||null,status:v("c_status")||"ativo",tags:tags,obs:v("c_obs")||null};
+        /* telefone e e-mail ligam os cadastros repetidos da mesma pessoa na conta da parceria: a troca mantém essa ligação */
+        if(id){var lAntes=parcLista(),lDepois=lAntes.map(function(k){return k.id===id?Object.assign({},k,{telefone:obj.telefone,email:obj.email}):k;});
+          if(parcRompeGrupo(lAntes,lDepois)){{toast("O telefone e o e-mail ligam os cadastros repetidos de "+nome+", e essa ligação define a contagem da parceria. Para trocar o contato, mantenha o telefone ou o e-mail igual ao do outro cadastro.","danger");return false;}}}
         var p=id?update("clientes",id,obj):insert("clientes",obj);
         p.then(function(r){if(r.error){toast("Erro: "+r.error.message,"danger");return;} reload("clientes").then(function(){closeModal();toast(id?"Cliente atualizado.":"Cliente criado.","ok");if(id&&S._cliAtual===id)renderClienteDetalhe(id);else renderClientes();});});
         return false;
       });
   }
   function delCliente(id){
+    var antes=parcLista();
+    if(parcRompeGrupo(antes,antes.filter(function(k){return k.id!==id;}))){
+      toast("Este cadastro liga os cadastros repetidos de "+clienteNome(id)+" e marca a contagem da parceria. Para limpar cadastros repetidos, exclua o mais recente, que só repete o contato.","danger");return;}
     confirmModal('Excluir <b class="v-head">'+esc(clienteNome(id))+'</b> e todos os contratos, parcelas e interações vinculados? As vendas e lançamentos são preservados (apenas desvinculados). Esta ação é definitiva.',function(){
       del("clientes",id).then(function(){Promise.all([reload("clientes"),reload("contratos"),reload("vendas"),reload("interacoes")]).then(function(){S._cliAtual=null;toast("Cliente excluído.","ok");go("clientes");});});
     },"Excluir cliente",true);
@@ -1839,7 +2005,7 @@ window.APP=(function(){
     var x=S.vendas.find(function(v){return v.id===id;});if(!x||x.etapa===etapa)return;
     if(etapa==="perdido"){perder(id);return;}
     var obj={etapa:etapa,probabilidade:probPad(etapa),motivo_perda:null};
-    obj.data_fechamento=(etapa==="fechado")?(x.data_fechamento||today()):null;
+    obj.data_fechamento=(etapa==="fechado")?(x.data_fechamento||hojeSP()):null;
     trava("venda:"+id,btn,function(){
     return update("vendas",id,obj).then(function(r){if(r.error){toast("Erro: "+r.error.message,"danger");return;}return apos(reload("vendas").then(function(){renderVendas();if(etapa==="fechado")toast("Negócio fechado! Use “Gerar contrato” no cartão para criar o contrato.","ok");}));});
     });
@@ -1876,7 +2042,7 @@ window.APP=(function(){
         var obj={titulo:v("v_tit")||null,cliente_id:v("v_cli")||null,consultor_id:v("v_cons")||null,etapa:et,
           valor_credito:Number(v("v_val"))||0,comissao:Number(v("v_com"))||0,probabilidade:v("v_prob")===""?probPad(et):Number(v("v_prob")),
           proxima_acao:v("v_pa")||null,proxima_data:v("v_pd")||null,data_prevista:v("v_prev")||null,obs:v("v_obs")||null,
-          data_fechamento: et==="fechado" ? (x.data_fechamento||today()) : null};
+          data_fechamento: et==="fechado" ? (x.data_fechamento||hojeSP()) : null};
         var p=id?update("vendas",id,obj):insert("vendas",obj);
         p.then(function(r){if(r.error){toast("Erro: "+r.error.message,"danger");return;}reload("vendas").then(function(){closeModal();toast("Salvo.","ok");renderVendas();});});
         return false;
@@ -2273,6 +2439,36 @@ window.APP=(function(){
   /* Fila de 1º contato: do mais recente para o mais antigo — o lead que acabou de chegar é o mais quente. */
   function leadsPendentes(){return S.clientes.filter(function(c){return isLead(c)&&!c.respondido_em&&(c.lead_etapa||"novo")==="novo"&&!vendaFechadaCli(c.id)&&!vendasAbertasCli(c.id).length;})
     .sort(function(a,b){return String(b.created_at).localeCompare(String(a.created_at));});}
+  /* envios do formulário que o banco separou em "A revisar" (volume acima do normal) nas últimas 24 h — aviso para quem edita a Captação */
+  function suspeitos24(){var lim=Date.now()-864e5;return S.clientes.filter(function(c){return c.lead_etapa==="suspeito"&&c.created_at&&new Date(c.created_at).getTime()>=lim;}).length;}
+  function avisoSuspeitos(){if(!canE("captacao"))return "";var n=suspeitos24();if(!n)return "";
+    return '<div class="avs" data-suspeitos="'+n+'">'+ic("shield")+'<span><b>'+n+(n===1?" envio do site para conferir.":" envios do site para conferir.")+'</b> Nas últimas 24 h o formulário recebeu um volume acima do normal; '+(n===1?"esse envio ficou separado":"esses envios ficaram separados")+' em “A revisar”.</span>'+
+      '<button type="button" class="btn ghost" onclick="APP.verSuspeitos(this)">Conferir os envios</button></div>';}
+  function verSuspeitos(b){emEspera(b,"Abrindo…",function(){S._capF={etapa:"suspeito"};S._capN=0;abrir("a_captacao","leads");});}
+  /* botão que redesenha a tela: o sinal (texto e aria-busy) pinta no toque e o trabalho vem no quadro seguinte; 2º toque em espera fica sem efeito */
+  function emEspera(b,txt,fn){if(!b||!b.tagName)return fn();if(b.getAttribute("aria-busy"))return;
+    b.setAttribute("aria-busy","true");b.textContent=txt;requestAnimationFrame(function(){setTimeout(function(){fn();b.removeAttribute("aria-busy");},0);});}
+  /* listas longas (Clientes e Leads): desenham 50 por vez; busca e filtros valem sobre o total */
+  var PAG_LISTA=50;
+  function rodapeMais(vis,tot,fn,id){
+    if(tot<=PAG_LISTA)return "";
+    return '<div class="mais"><span class="num" id="'+id+'N" tabindex="-1" aria-live="polite" aria-atomic="true">Mostrando '+n0(vis)+' de '+n0(tot)+'</span>'+
+      (tot>vis?'<button type="button" id="'+id+'" class="btn ghost" onclick="APP.'+fn+'(this)">Mostrar mais '+Math.min(PAG_LISTA,tot-vis)+'</button>':"")+'</div>';}
+  function focoMais(id){var b=document.getElementById(id)||document.getElementById(id+"N");if(b)b.focus();}
+  /* Mostrar mais: acrescenta só as próximas 50 linhas ao fim da tabela (a tela já desenhada fica como está),
+     atualiza o contador (região viva: o leitor de tela anuncia o novo total) e mantém o foco no botão */
+  function maisLinhas(chave,lista,linha,id,render){
+    var tb=document.getElementById(id+"L"),n=document.getElementById(id+"N"),b=document.getElementById(id);
+    var de=Math.min((lista||[]).length,S[chave]||PAG_LISTA),ate=Math.min((lista||[]).length,de+PAG_LISTA);
+    S[chave]=ate;
+    if(!tb||!n||!b){render();focoMais(id);return;}
+    tb.insertAdjacentHTML("beforeend",lista.slice(de,ate).map(linha).join(""));
+    /* o botão desce e as linhas novas ocupam o lugar dele: um 2º toque logo em seguida cairia numa linha; por 600 ms as linhas ignoram o toque */
+    tb.classList.add("mais-mov");clearTimeout(tb._mm);tb._mm=setTimeout(function(){tb.classList.remove("mais-mov");},600);
+    n.textContent="Mostrando "+n0(ate)+" de "+n0(lista.length);
+    if(ate<lista.length)b.textContent="Mostrar mais "+Math.min(PAG_LISTA,lista.length-ate);else{n.focus();b.remove();}}
+  /* linha clicável pelo teclado: Enter ou Espaço na própria linha fazem o mesmo que o clique; botões internos seguem os seus */
+  function linhaTecla(e){if(e.target!==e.currentTarget)return;var k=e.key;if(k==="Enter"||k===" "||k==="Spacebar"){e.preventDefault();e.currentTarget.click();}}
   function capPer(){return S._capPer||30;}
   function capIni(){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(capPer()-1));return d;}
   function noPer(ts){return !!ts&&new Date(ts)>=capIni();}
@@ -2351,7 +2547,8 @@ window.APP=(function(){
     var btn=canE("captacao")?'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" onclick="APP.formGasto()">'+ic("banknote")+'Investimento</button><button class="btn" onclick="APP.formCampanha()">'+ic("target")+'Campanha</button></div>':"";
     var body=tab==="leads"?capLeads(pend):tab==="campanhas"?capCampanhas():tab==="investimento"?capInvest():capGeral(capDados(),pend);
     var tit={geral:"Painel",leads:"Leads",campanhas:"Campanhas",investimento:"Investimento"}[tab]||"Painel";
-    document.getElementById("view").innerHTML=topbar(tit,"Leads, campanhas e investimento — do anúncio à venda, num só lugar.",btn)+per+body;
+    var avs=(tab==="leads"&&(S._capF||{}).etapa==="suspeito")?"":avisoSuspeitos();
+    document.getElementById("view").innerHTML=topbar(tit,"Leads, campanhas e investimento — do anúncio à venda, num só lugar.",btn)+avs+per+body;
   }
   function capGeral(d,pend){
     var nL=d.leads.length, cpl=nL?d.investido/nL:0, cpv=d.vendas.length?d.investido/d.vendas.length:0, conv=nL?Math.round(d.convertidos/nL*1000)/10:0;
@@ -2393,6 +2590,8 @@ window.APP=(function(){
       return true;}).sort(function(a,b){return String(b.created_at).localeCompare(String(a.created_at));});
     var canais=uniqSort(S.clientes.filter(isLead).map(function(c){return c.canal||"site";}));
     var sel=function(campo,opts,val,ph){return '<select onchange="APP.capFiltro(\''+campo+'\',this.value)"><option value="">'+ph+'</option>'+opts.map(function(o){return '<option value="'+esc(o[0])+'"'+(o[0]===val?" selected":"")+'>'+esc(o[1])+'</option>';}).join("")+'</select>';};
+    var nVis=Math.min(todos.length,S._capN||PAG_LISTA);
+    S._capLista=todos;
     return (pend.length?'<div class="card"><h2>Aguardando 1º contato ('+pend.length+')</h2><div class="csub">Do mais recente para o mais antigo — responda primeiro quem acabou de chegar.</div>'+filaLeads(pend)+'</div>':"")+
       '<div class="card"><div class="tools">'+
         '<input id="capBusca" placeholder="Buscar nome, telefone, cidade…" value="'+esc(f.q||"")+'" oninput="APP.capFiltro(\'q\',this.value)">'+
@@ -2400,16 +2599,18 @@ window.APP=(function(){
         sel("etapa",[["novo","Novo"],["contato","Em contato"],["qualificado","Qualificado"],["oportunidade","Oportunidade"],["venda","Venda"],["descartado","Descartado"],["suspeito","A revisar (envio repetido)"]],f.etapa,"Todas as etapas")+
         sel("camp",[["_","Orgânico / direto"]].concat((S.campanhas||[]).map(function(cp){return [cp.id,cp.nome];})),f.camp,"Todas as campanhas")+
         '<span class="pill">'+todos.length+' lead(s)</span></div>'+
-      '<table><thead><tr><th>Lead</th><th>Canal</th><th>Campanha</th><th>Etapa</th><th>Chegou</th><th>1ª resposta</th><th>Ações</th></tr></thead><tbody>'+
-      (todos.length?todos.map(function(c){var cp=(S.campanhas||[]).find(function(x){return x.id===c.campanha_id;});
-        return '<tr class="clk" onclick="APP.abrirCli(\''+c.id+'\')"><td><div class="person"><div class="avatar-s">'+ini(c.nome)+'</div><div><b>'+esc(c.nome)+'</b><span>'+esc([c.interesse,c.faixa].filter(Boolean).join(" · ")||c.telefone||"")+'</span></div></div></td>'+
+      '<table><thead><tr><th>Lead</th><th>Canal</th><th>Campanha</th><th>Etapa</th><th>Chegou</th><th>1ª resposta</th><th>Ações</th></tr></thead><tbody id="capMaisL">'+
+      (todos.length?todos.slice(0,nVis).map(linhaLead).join("")
+       :'<tr><td colspan="7" class="empty">Os leads do site e das campanhas aparecem aqui assim que chegam.</td></tr>')+'</tbody></table>'+rodapeMais(nVis,todos.length,"maisLeads","capMais")+'</div>';
+  }
+  function linhaLead(c){var cp=(S.campanhas||[]).find(function(x){return x.id===c.campanha_id;});
+        return '<tr class="clk" tabindex="0" onclick="APP.abrirCli(\''+c.id+'\')" onkeydown="APP.linhaTecla(event)"><td><div class="person"><div class="avatar-s">'+ini(c.nome)+'</div><div><b>'+esc(c.nome)+'</b><span>'+esc([c.interesse,c.faixa].filter(Boolean).join(" · ")||c.telefone||"")+'</span></div></div></td>'+
           '<td>'+canalBadge(c.canal||"site")+'</td><td>'+esc(cp?cp.nome:(c.utm_campaign||"—"))+'</td><td>'+etapaBadge(c)+'</td>'+
           '<td class="num">'+dtHora(c.created_at)+'</td><td class="num">'+(c.respondido_em?fmtMin((new Date(c.respondido_em)-new Date(c.created_at))/60000):'<span class="badge b-warn">pendente</span>')+'</td>'+
           '<td onclick="event.stopPropagation()">'+(c.telefone?'<button class="act" title="Chamar no WhatsApp" aria-label="Chamar '+esc(c.nome)+' no WhatsApp" onclick="APP.leadWhats(\''+c.id+'\',this)">'+ic("message")+'</button> ':"")+
             '<button class="act" title="Qualificar" aria-label="Qualificar '+esc(c.nome)+'" onclick="APP.leadEtapa(\''+c.id+'\',\'qualificado\',0,this)">'+ic("check")+'</button> '+
-            '<button class="act" title="Criar oportunidade" aria-label="Criar oportunidade para '+esc(c.nome)+'" onclick="APP.novaVendaCli(\''+c.id+'\')">'+ic("briefcase")+'</button></td></tr>';}).join("")
-       :'<tr><td colspan="7" class="empty">Os leads do site e das campanhas aparecem aqui assim que chegam.</td></tr>')+'</tbody></table></div>';
-  }
+            '<button class="act" title="Criar oportunidade" aria-label="Criar oportunidade para '+esc(c.nome)+'" onclick="APP.novaVendaCli(\''+c.id+'\')">'+ic("briefcase")+'</button></td></tr>';}
+  function maisLeads(b){emEspera(b,"Carregando…",function(){maisLinhas("_capN",S._capLista,linhaLead,"capMais",renderCaptacao);});}
   function linkCampanha(cp){
     var base=location.origin+location.pathname.replace(/[^/]*$/,"")+"landing.html";
     var med=(cp.canal==="indicacao"||cp.canal==="site")?"organico":"pago";
@@ -2498,7 +2699,7 @@ window.APP=(function(){
     if(r.error){toast("Erro: "+r.error.message,"danger");return;}reload("midia_gastos").then(function(){closeModal();toast("Lançamento excluído.","ok");renderCaptacao();});});},"Excluir",true);}
   function capTab(t){S._capTab=t;go("captacao");}
   function capSetPer(n){S._capPer=n;renderCaptacao();}
-  function capFiltro(campo,val){S._capF=S._capF||{};S._capF[campo]=val;renderCaptacao();
+  function capFiltro(campo,val){S._capF=S._capF||{};S._capF[campo]=val;S._capN=0;renderCaptacao();
     if(campo==="q"){var i=document.getElementById("capBusca");if(i){i.focus();var L=i.value.length;try{i.setSelectionRange(L,L);}catch(_){}}}}
   /* toque fantasma: logo depois de um lead sair da fila, o de baixo sobe para o mesmo lugar; um 2º toque
      nos 600 ms seguintes cairia nele. Vale só para clique em botão (btn); chamada sem botão segue normal. */
@@ -2510,28 +2711,54 @@ window.APP=(function(){
     if(emCurso("lead:"+id)){recusaTrava("lead:"+id,btn);return;}
     var msg="Olá "+primeiroNome(c.nome)+"! Aqui é da "+(empresaNome()||"Elite Consultoria e Consórcios")+". Recebemos seu contato"+(c.simulacao?(" e a sua simulação ("+c.simulacao+")"):"")+". Posso te ajudar a encontrar o plano ideal?";
     var wl=waLink(c.telefone,msg);if(wl)window.open(wl,"_blank","noopener");
-    leadEtapa(id,"contato",true,btn);
+    /* o WhatsApp registra o 1º contato só de quem ainda aguarda (Novo ou A revisar, pela etapa que aparece na tela): o funil anda só para frente.
+       Em contato, qualificado, oportunidade, venda e descartado, o botão só abre a conversa (reativar segue pelo Qualificar). */
+    var e0=etapaLead(c);
+    if(e0==="novo"||e0==="suspeito")leadEtapa(id,"contato",true,btn);
   }
   function leadEtapa(id,et,viaWhats,btn){
     if(!canE("captacao")&&!canE("clientes")){toast("Edição de leads liberada para quem tem Captação ou Clientes em Editar — fale com o gestor.","warn");return;}
     if(toqueFantasma(btn))return;
     var c=S.clientes.find(function(x){return x.id===id;});if(!c)return;
+    /* toque repetido depois que a gravação terminou: a etapa já está registrada, nada é gravado de novo
+       (pelo WhatsApp é a retomada da conversa: segue em silêncio) */
+    if(!emCurso("lead:"+id)&&(c.lead_etapa||"novo")===et){if(!viaWhats)toast("Etapa já registrada: "+((ETAPAS_LEAD[et]||[et])[0])+".");return;}
+    var kb=viaTecla(btn);   /* Descartar pelo teclado: o foco vai para o Desfazer do aviso */
     trava("lead:"+id,btn,function(){
     var obj={lead_etapa:et};
     if((et==="contato"||et==="qualificado")&&!c.respondido_em)obj.respondido_em=new Date().toISOString();
     if(et==="descartado")obj.status="perdido";
     else if(c.status==="perdido"&&c.lead_etapa==="descartado")obj.status="lead";  /* reativar lead descartado */
+    var txt=et==="contato"?(viaWhats?"Primeiro contato pelo WhatsApp":"Primeiro contato registrado"):et==="qualificado"?"Lead qualificado":et==="descartado"?"Lead descartado":"Etapa do lead: "+et;
+    /* Descartar guarda a etapa e o status de antes: o aviso traz "Desfazer" por 8 s */
+    var antes=et==="descartado"?{lead_etapa:c.lead_etapa==null?null:c.lead_etapa,status:c.status==null?null:c.status}:null;
+    return gravarEtapaLead(c,obj,txt,antes,kb);
+    });
+  }
+  /* desfazer o descarte: devolve etapa e status anteriores pelo mesmo caminho (update em co_clientes + linha do tempo), com a mesma trava.
+     Devolve a promessa da gravação: o aviso fecha só quando ela dá certo; se falhar, o Desfazer segue ali para tentar de novo. */
+  function desfazerDescarte(id,antes,btn){
+    if(!canE("captacao")&&!canE("clientes"))return false;
+    var c=S.clientes.find(function(x){return x.id===id;});if(!c)return true;
+    var nome=(ETAPAS_LEAD[antes.lead_etapa||"novo"]||ETAPAS_LEAD.novo)[0];
+    var p=null;
+    if(!trava("lead:"+id,btn,function(){return (p=gravarEtapaLead(c,{lead_etapa:antes.lead_etapa,status:antes.status},"Descarte desfeito: lead de volta em "+nome,null));}))return false;
+    return Promise.resolve(p).then(function(ok){return ok!==false;});
+  }
+  function gravarEtapaLead(c,obj,txt,antes,kb){
+    var id=c.id;
     return tbl("co_clientes").update(obj).eq("id",id).eq("org_id",S.org.id).then(function(r){
-      if(r.error){toast("Erro: "+r.error.message,"danger");return;}
+      if(r.error){toast("Erro: "+r.error.message,"danger");return false;}
       Object.assign(c,obj);
-      var txt=et==="contato"?(viaWhats?"Primeiro contato pelo WhatsApp":"Primeiro contato registrado"):et==="qualificado"?"Lead qualificado":et==="descartado"?"Lead descartado":"Etapa do lead: "+et;
       var p2=tbl("co_interacoes").insert({org_id:S.org.id,cliente_id:id,tipo:"captacao",corpo:txt,autor:(S.member&&S.member.nome)||(S.user&&S.user.email)||""}).then(function(r2){if(r2&&r2.error)toast("Etapa salva; o registro na linha do tempo ficou pendente ("+r2.error.message+").","warn");reload("interacoes");})
         .catch(function(){toast("Etapa salva; o registro na linha do tempo ficou pendente (conexão).","warn");});
-      toast(txt+".","ok");atualizarBadgeLeads();
+      if(antes)toast(txt+": "+c.nome+".","ok",{rot:"Desfazer",ms:8000,foco:kb,fn:function(b){return desfazerDescarte(id,antes,b);},
+        volta:function(){var q="'"+id+"'";return [].slice.call(document.querySelectorAll("#view [onclick]")).filter(function(e){return (e.tagName==="BUTTON"||e.hasAttribute("tabindex"))&&!e.disabled&&e.getAttribute("onclick").indexOf(q)>=0;})[0]||null;}});
+      else toast(txt+".","ok");
+      atualizarBadgeLeads();
       _filaMov=performance.now();clearTimeout(_filaT);document.body.classList.add("fila-mov");_filaT=setTimeout(function(){document.body.classList.remove("fila-mov");},600);               /* a fila anda agora: o próximo toque fantasma é ignorado */
-      if(S._cliAtual===id)renderClienteDetalhe(id);else if(S._cliAtual||S._conAtual){}else if(S._cur==="captacao")renderCaptacao();else if(S._cur==="inicio")renderInicio();
-      return p2;                               /* a trava segue até o registro na linha do tempo terminar */
-    });
+      if(S._cliAtual===id)renderClienteDetalhe(id);else if(S._cliAtual||S._conAtual){}else if(S._cur==="captacao")renderCaptacao();else if(S._cur==="inicio")renderInicio();else if(S._cur==="clientes")renderClientes();
+      return p2.then(function(){return true;});  /* a trava segue até o registro na linha do tempo terminar */
     });
   }
   function origemBox(c){
@@ -3537,6 +3764,15 @@ window.APP=(function(){
   }
   /* ---------- Novidades (todas as versões, da mais recente para a mais antiga) ---------- */
   var NOVIDADES=[
+    {v:"2.0.1",d:"02/12/2026",t:"Desfazer no descarte, avisos que esperam você e listas completas",i:[
+      "Descartou um lead por engano? O aviso traz o botão Desfazer por 8 segundos e o lead volta para a etapa em que estava.",
+      "Avisos de erro ficam na tela até você fechar, com tempo para ler o motivo; o mesmo erro repetido aparece num aviso só, com a contagem.",
+      "Clientes e Leads carregam a base inteira e mostram a lista de 50 em 50, com Mostrar mais e o total; busca e filtros valem para todos.",
+      "Na tabela de Leads, a linha abre a ficha também pelo teclado (Enter ou Espaço).",
+      "Quem gerencia a Captação recebe um aviso na Captação e no Meu dia quando o formulário do site recebe envios em volume acima do normal, com atalho para conferir.",
+      "Cada toque nos botões do lead grava uma única vez, em todas as etapas.",
+      "Parceria: as novas cotas do mesmo cliente entram na conta por 12 meses a partir do primeiro cadastro, marcadas como nova cota na lista e no CSV; o quadro da regra lista todas as origens rastreadas.",
+      "A marca ELITE da tela de entrada agora em dourado sólido."]},
     {v:"2.0.0",d:"30/11/2026",t:"Central Elite: visual novo e menu por áreas",i:[
       "O sistema agora se chama Central Elite.",
       "Tela de entrada nova, com a marca da Elite, e campo de senha com mostrar e ocultar.",
@@ -3737,6 +3973,7 @@ window.APP=(function(){
     equipeEditar:equipeEditar,equipeToggle:equipeToggle,equipeConvidar:equipeConvidar,equipePerfilChg:equipePerfilChg,equipeCancelarConvite:equipeCancelarConvite,
     capTab:capTab,capSetPer:capSetPer,capFiltro:capFiltro,formCampanha:formCampanha,delCampanha:delCampanha,copiarLinkCamp:copiarLinkCamp,copiarLinkCampOk:copiarLinkCampOk,abrirNovidades:abrirNovidades,
     formGasto:formGasto,gastoCampChg:gastoCampChg,delGasto:delGasto,leadWhats:leadWhats,leadEtapa:leadEtapa,
+    maisCli:maisCli,maisLeads:maisLeads,linhaTecla:linhaTecla,verSuspeitos:verSuspeitos,
     igConectar:igConectar,igSincronizar:igSincronizar,igDesconectar:igDesconectar};
 })();
 document.addEventListener("DOMContentLoaded",APP.boot);
@@ -3744,7 +3981,7 @@ if(document.readyState!=="loading")APP.boot();
 </script>
 <script>
 /* VERSÃO DO APP — bumpar a CADA deploy. É por este número que o push compara. */
-window.APP_VERSION = '2.0.0';   /* §14.2: nunca const */
+window.APP_VERSION = '2.0.1';   /* §14.2: nunca const */
 
 /* PUSH DE ATUALIZAÇÃO — padrão VIZIO §14.
    Publicar não é entregar: entregue é quando o código novo roda no navegador do cliente.
