@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /app
+Disallow: /app.html
+Disallow: /cockpit.html
+Disallow: /portal.html
+Disallow: /cadastro.html
+Disallow: /signage.html
+
+Sitemap: https://elitecc.viziostudio.com.br/sitemap.xml

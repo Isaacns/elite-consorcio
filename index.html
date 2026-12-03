@@ -2,29 +2,248 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Central Elite · Elite Consultoria e Consórcios</title>
-<meta name="theme-color" content="#16181C">
-<link rel="manifest" href="manifest.json">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="Central Elite">
-<script>location.replace('./app' + location.search + location.hash);</script>
-<noscript><meta http-equiv="refresh" content="0; url=./app"></noscript>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Endereço raiz: links de acesso ao sistema (convite, nova senha, retorno de conexão, rotas antigas "#/…")
+   seguem para a Central Elite em /app, como o redirecionador anterior fazia. Visitante comum fica no site. */
+(function(l){var h=l.hash||'',s=l.search||'';
+if(/^#\//.test(h)||/(access_token|refresh_token|error|error_code|error_description)=|type=(recovery|invite|signup|magiclink|email_change)/.test(h)||/[?&](code|token_hash|ig|error|error_code|error_description|type)=/.test(s))l.replace('./app'+s+h);})(location);
+</script>
+<title>Elite Consultoria e Consórcios · Consórcio em Salvador/BA</title>
+<meta name="description" content="Consórcio de imóvel, automóvel e caminhão em Salvador/BA: taxa de administração no lugar de juros, com a Chevrolet Consórcio e o Consórcio Canopus.">
+<link rel="canonical" href="https://elitecc.viziostudio.com.br/">
+<meta name="theme-color" content="#0A0A0B">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Elite Consultoria e Consórcios">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Elite Consultoria e Consórcios: consórcio de imóvel e de automóvel em Salvador/BA">
+<meta property="og:description" content="Consórcio de imóvel, automóvel e caminhão em Salvador/BA: taxa de administração no lugar de juros, com a Chevrolet Consórcio e o Consórcio Canopus.">
+<meta property="og:url" content="https://elitecc.viziostudio.com.br/">
+<meta property="og:image" content="https://elitecc.viziostudio.com.br/og-elite.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Elite Consultoria e Consórcios: consórcio de imóvel e de automóvel em Salvador/BA">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="favicon-180.png">
-<style>
-  html,body{height:100%;margin:0}
-  body{background:#16181C;color:#E9E4DA;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;text-align:center;padding:24px;box-sizing:border-box}
-  b{font-weight:700;letter-spacing:.22em;font-size:1.2rem;color:#E6D08A}
-  span{color:#A7A39B;font-size:.9rem}
-  a{color:#16181C;background:#C9A85C;font-weight:800;text-decoration:none;padding:12px 22px;border-radius:10px}
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600&family=Michroma&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600&family=Michroma&display=swap"></noscript>
+<link rel="stylesheet" href="site.css">
+<script>document.documentElement.classList.add('js','wa-recolhido')</script>
+<script src="origem.js" defer></script>
+<script src="site.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"FinancialService","@id":"https://elitecc.viziostudio.com.br/#elite","name":"Elite Consultoria e Consórcios","url":"https://elitecc.viziostudio.com.br/","logo":"https://elitecc.viziostudio.com.br/icon-512.png","image":"https://elitecc.viziostudio.com.br/og-elite.png","description":"Consultoria de consórcio de imóvel, automóvel e caminhão em Salvador/BA, com grupos da Chevrolet Consórcio e do Consórcio Canopus.","telephone":"+55 71 99348-9578","address":{"@type":"PostalAddress","addressLocality":"Salvador","addressRegion":"BA","addressCountry":"BR"},"areaServed":{"@type":"City","name":"Salvador"},"sameAs":["https://www.instagram.com/eliteconsultoriaeconsorcios/"],"contactPoint":{"@type":"ContactPoint","telephone":"+55 71 99348-9578","contactType":"customer service","availableLanguage":"Portuguese"}},{"@type":"WebPage","@id":"https://elitecc.viziostudio.com.br/","url":"https://elitecc.viziostudio.com.br/","name":"Elite Consultoria e Consórcios · Consórcio em Salvador/BA","description":"Consórcio de imóvel, automóvel e caminhão em Salvador/BA: taxa de administração no lugar de juros, com a Chevrolet Consórcio e o Consórcio Canopus.","inLanguage":"pt-BR","isPartOf":{"@type":"WebSite","name":"Elite Consultoria e Consórcios","url":"https://elitecc.viziostudio.com.br/"},"about":{"@id":"https://elitecc.viziostudio.com.br/#elite"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Consórcio tem juros?","acceptedAnswer":{"@type":"Answer","text":"No consórcio, o lugar dos juros é ocupado pela taxa de administração, diluída nas parcelas. O custo do plano soma essa taxa ao fundo de reserva e ao seguro quando o grupo prevê, e todos esses valores constam no contrato antes da assinatura."}},{"@type":"Question","name":"Quando eu recebo a carta de crédito?","acceptedAnswer":{"@type":"Answer","text":"Na contemplação, que acontece por sorteio ou por lance nas assembleias mensais. A data depende do resultado de cada assembleia; a Elite explica como funcionam o sorteio e os lances do seu grupo."}},{"@type":"Question","name":"Preciso dar entrada?","acceptedAnswer":{"@type":"Answer","text":"O consórcio começa pela primeira parcela. O lance é opcional e serve para quem quer buscar a contemplação mais cedo."}},{"@type":"Question","name":"A Elite é a administradora do consórcio?","acceptedAnswer":{"@type":"Answer","text":"A Elite é consultoria. Os grupos são administrados pela Chevrolet Consórcio e pelo Consórcio Canopus: você assina o contrato com a administradora, e a Elite orienta a escolha, faz a adesão com você e acompanha a sua cota."}},{"@type":"Question","name":"E se eu precisar sair do grupo?","acceptedAnswer":{"@type":"Answer","text":"A Lei 11.795/2008 prevê a devolução dos valores pagos ao fundo comum, com os descontos previstos em contrato. O momento da devolução segue a lei e o contrato do grupo, por sorteio da cota ou no encerramento do grupo. A Elite orienta você em cada etapa."}},{"@type":"Question","name":"Como acompanho a minha cota?","acceptedAnswer":{"@type":"Answer","text":"Depois da adesão, a Elite envia um link individual do portal do cliente. Nele você vê a jornada do seu plano, o progresso das parcelas e a próxima parcela. Para receber o link de novo, chame a Elite no WhatsApp."}}]}]}</script>
 </head>
 <body>
-  <b>CENTRAL ELITE</b>
-  <span>Abrindo a Central Elite…</span>
-  <a href="./app">Entrar na Central Elite</a>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="wrap topo-in">
+    <a class="marca" href="./" aria-label="Elite Consultoria e Consórcios, página inicial"><img src="elite-symbol-96.webp" width="44" height="34" alt=""><span><span class="wm">ELITE</span><small>CONSULTORIA E CONSÓRCIOS</small></span></a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><svg class="tr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <nav id="menu" class="menu" aria-label="Principal">
+      <ul>
+      <li><a class="lk" href="./" aria-current="page">Início</a></li>
+      <li><a class="lk" href="consorcio-imovel.html">Imóvel</a></li>
+      <li><a class="lk" href="consorcio-automovel.html">Automóvel</a></li>
+      <li><a class="lk" href="quem-somos.html">Quem somos</a></li>
+      <li><a class="lk" href="contato.html">Contato</a></li>
+      </ul>
+      <div class="menu-acoes">
+        <a class="btn btn-ouro" href="cadastro.html?sim=Pedido%20de%20simula%C3%A7%C3%A3o%20pelo%20site">Pedir minha simulação</a>
+        <a class="btn btn-wa btn-wa-menu" href="https://wa.me/5571993489578?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Elite%20e%20quero%20falar%20sobre%20cons%C3%B3rcio." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24s8.23 3.7 8.23 8.24-3.69 8.24-8.24 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.16.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.13-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></svg> WhatsApp</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main id="conteudo">
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">Consultoria de consórcio · Salvador/BA</p>
+      <h1>Consórcio de imóvel e de automóvel com <span class="ouro">orientação de perto</span></h1>
+      <p class="lead">A Elite Consultoria e Consórcios ajuda você a escolher o plano certo para o seu imóvel, automóvel ou caminhão, com grupos da Chevrolet Consórcio e do Consórcio Canopus, e acompanha a sua cota até a contemplação.</p>
+      <div class="acoes">
+      <a class="btn btn-ouro" href="cadastro.html?sim=Pedido%20de%20simula%C3%A7%C3%A3o%20pelo%20site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.2"/><path d="M8.5 7h7"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01M8.5 15h.01M12 15h.01M15.5 15h.01M8.5 18h.01M12 18h.01"/></svg> Pedir minha simulação</a>
+      <a class="btn btn-wa" href="https://wa.me/5571993489578?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Elite%20e%20quero%20falar%20sobre%20cons%C3%B3rcio." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24s8.23 3.7 8.23 8.24-3.69 8.24-8.24 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.16.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.13-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></svg> WhatsApp</a>
+    </div>
+    </div>
+    <img class="hero-vis" src="elite-symbol-480.webp" width="400" height="308" alt="" loading="lazy" decoding="async">
+  </div>
+  <div class="wrap">
+    <div class="faixa">
+      <div><span class="k">Automóveis e caminhões</span><span class="v">Crédito de R$ 40 mil a R$ 205 mil</span></div>
+      <div><span class="k">Imóveis</span><span class="v">Crédito de R$ 120 mil a R$ 400 mil</span></div>
+      <div><span class="k">Parcelas</span><span class="v">A partir de R$ 248,65*</span></div>
+    </div>
+    <p class="nota" style="margin-top:12px">*Em planos específicos de automóvel. Valores de referência da tabela vigente da Elite.</p>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="escolha-t"><div class="wrap">
+  <div class="cab"><p class="eyebrow">Escolha o seu consórcio</p><h2 id="escolha-t">O que você quer conquistar?</h2></div>
+  <div class="grade grade-2">
+    <a class="card card-link" href="consorcio-imovel.html"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg></div><h3>Consórcio de imóvel</h3>
+      <p>Crédito de R$ 120 mil a R$ 400 mil para conquistar o seu imóvel, conforme as regras do grupo. Grupos do Consórcio Canopus.</p>
+      <span class="ir">Conhecer o consórcio de imóvel <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></a>
+    <a class="card card-link" href="consorcio-automovel.html"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16v-3.5L5.2 7.5A2 2 0 0 1 7 6.3h10a2 2 0 0 1 1.8 1.2L21 12.5V16"/><path d="M3 12.5h18"/><path d="M3 16h18"/><circle cx="7.5" cy="16.5" r="1.9"/><circle cx="16.5" cy="16.5" r="1.9"/></svg></div><h3>Consórcio de automóvel e caminhão</h3>
+      <p>Crédito de R$ 40 mil a R$ 205 mil para automóveis e caminhões. Grupos da Chevrolet Consórcio (automóveis e caminhões) e do Consórcio Canopus (planos selecionados de automóvel).</p>
+      <span class="ir">Conhecer o consórcio de automóvel <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></a>
+  </div>
+</div></section>
+
+<section class="sec sec-alt" aria-labelledby="oque-t"><div class="wrap">
+  <div class="cab"><p class="eyebrow">Entenda</p><h2 id="oque-t">O que é consórcio</h2>
+    <p class="lead">Consórcio é um grupo de pessoas que se unem para comprar um bem: imóvel, automóvel ou caminhão. Todos pagam parcelas mensais, que formam um fundo comum. Todo mês, parte do grupo é contemplada e recebe a carta de crédito para comprar o bem à vista.</p>
+    <p class="nota">No Brasil, o consórcio segue a Lei 11.795/2008, e as administradoras são autorizadas e fiscalizadas pelo Banco Central.</p></div>
+  <h3 style="margin:8px 0 16px">Como funciona, passo a passo</h3>
+  <ol class="passos">
+    <li><h3>Escolha crédito e prazo</h3><p>Com a Elite, você define o valor da carta de crédito e uma parcela que cabe no seu orçamento.</p></li>
+    <li><h3>Entre no grupo</h3><p>Você assina a adesão com a administradora e passa a pagar as parcelas mensais.</p></li>
+    <li><h3>Seja contemplado</h3><p>Todo mês há assembleia, com contemplação por sorteio e por lance.</p></li>
+    <li><h3>Compre o bem</h3><p>Com a carta de crédito, você compra à vista e negocia como quem paga na hora.</p></li>
+  </ol>
+</div></section>
+
+<section class="sec" aria-labelledby="contemp-t"><div class="wrap">
+  <div class="cab"><p class="eyebrow">Contemplação</p><h2 id="contemp-t">Como você é contemplado: sorteio e lance</h2>
+    <p class="lead">Todo mês o grupo se reúne em assembleia. Nela, a administradora contempla cotas de duas formas.</p></div>
+    <div class="grade grade-2">
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.1" fill="currentColor"/><circle cx="15" cy="9" r="1.1" fill="currentColor"/><circle cx="9" cy="15" r="1.1" fill="currentColor"/><circle cx="15" cy="15" r="1.1" fill="currentColor"/></svg></div><h3>Sorteio</h3>
+        <p>Em cada assembleia, a administradora sorteia cotas entre os participantes com as parcelas em dia, conforme as regras do grupo.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div><h3>Lance</h3>
+        <p>O lance é uma oferta para antecipar parcelas e ser contemplado mais cedo. Vence o maior lance da assembleia, conforme as regras do grupo.</p>
+        <p>Quando as regras do grupo permitem, vale também o lance embutido, que usa parte do próprio crédito como oferta.</p></div>
+    </div>
+    <p class="nota" style="margin-top:18px">A data da contemplação depende do resultado de cada assembleia. Antes da adesão, a Elite explica as regras de sorteio e de lance do seu grupo.</p>
+</div></section>
+
+<section class="sec sec-alt" aria-labelledby="comp-t"><div class="wrap">
+  <div class="cab"><p class="eyebrow">Compare</p><h2 id="comp-t">Consórcio ou financiamento?</h2>
+    <p class="lead">Os dois levam ao mesmo bem por caminhos diferentes. Veja o que muda no seu bolso e no seu tempo.</p></div>
+    <table class="tabela comp">
+      <thead><tr><th scope="col">Ponto</th><th scope="col">Consórcio</th><th scope="col">Financiamento</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Juros</th><td data-l="Consórcio">No lugar de juros, taxa de administração conhecida desde o contrato</td><td data-l="Financiamento">Juros sobre o valor financiado, durante todo o contrato</td></tr>
+        <tr><th scope="row">Custo do plano</th><td data-l="Consórcio">Taxa de administração diluída nas parcelas, mais fundo de reserva e seguro quando o grupo prevê</td><td data-l="Financiamento">Juros, tarifas e seguros, somados no Custo Efetivo Total (CET)</td></tr>
+        <tr><th scope="row">Quando você tem o bem</th><td data-l="Consórcio">Na contemplação, por sorteio ou por lance</td><td data-l="Financiamento">Logo após a aprovação do crédito</td></tr>
+        <tr><th scope="row">Entrada</th><td data-l="Consórcio">Você começa pela primeira parcela; o lance é opcional</td><td data-l="Financiamento">Costuma ser exigida</td></tr>
+        <tr><th scope="row">Para quem combina</th><td data-l="Consórcio">Quem pode planejar a compra e prefere pagar taxa de administração em vez de juros</td><td data-l="Financiamento">Quem precisa do bem imediatamente</td></tr>
+      </tbody>
+    </table>
+    <p class="nota" style="margin-top:16px">Os percentuais de taxa de administração, fundo de reserva e seguro variam por administradora e por grupo e constam no contrato de adesão.</p>
+</div></section>
+
+<section class="sec" aria-labelledby="tab-t"><div class="wrap">
+  <div class="cab"><p class="eyebrow">Tabelas da Elite</p><h2 id="tab-t">Créditos e parcelas de referência</h2>
+    <p class="lead">Uma amostra da tabela vigente para você ter uma ideia de valores. A simulação mostra o plano completo.</p></div>
+  <div class="grade grade-2">
+    <div class="caixa-tab">
+  <table class="tabela">
+    <caption>Automóveis e caminhões</caption>
+    <thead><tr><th scope="col">Crédito</th><th scope="col" class="num">Parcela a partir de</th></tr></thead>
+    <tbody>
+      <tr><td class="cred">R$ 40.000</td><td class="num">R$ 397,84</td></tr>
+      <tr><td class="cred">R$ 50.574</td><td class="num">R$ 614,32</td></tr>
+      <tr><td class="cred">R$ 60.951</td><td class="num">R$ 715,72</td></tr>
+      <tr><td class="cred">R$ 70.328</td><td class="num">R$ 825,81</td></tr>
+      <tr><td class="cred">R$ 84.393</td><td class="num">R$ 991,00</td></tr>
+      <tr><td class="cred">R$ 119.900</td><td class="num">R$ 1.505,00</td></tr>
+      <tr><td class="cred">R$ 205.000</td><td class="num">R$ 2.464,00</td></tr>
+    </tbody>
+  </table>
+  <p class="rod">Parcelas a partir de <b class="ouro">R$ 248,65</b> em planos específicos.</p>
+</div>
+    <div class="caixa-tab">
+  <table class="tabela">
+    <caption>Imóveis</caption>
+    <thead><tr><th scope="col">Crédito</th><th scope="col" class="num">Parcela a partir de</th></tr></thead>
+    <tbody>
+      <tr><td class="cred">R$ 120.000</td><td class="num">R$ 480,00</td></tr>
+      <tr><td class="cred">R$ 150.000</td><td class="num">R$ 600,00</td></tr>
+      <tr><td class="cred">R$ 180.000</td><td class="num">R$ 720,00</td></tr>
+      <tr><td class="cred">R$ 200.000</td><td class="num">R$ 800,00</td></tr>
+      <tr><td class="cred">R$ 220.000</td><td class="num">R$ 880,00</td></tr>
+      <tr><td class="cred">R$ 400.000</td><td class="num">R$ 1.856,80</td></tr>
+    </tbody>
+  </table>
+  <p class="rod">Crédito de R$ 120 mil a R$ 400 mil.</p>
+</div>
+  </div>
+  <p class="nota" style="margin-top:16px">Valores de referência da tabela vigente da Elite. Crédito, prazo, parcela e disponibilidade de grupos seguem as condições da administradora no dia da adesão; a parcela final varia conforme o plano escolhido, a taxa de administração e o fundo de reserva. Na simulação, o consultor da Elite confirma os valores do grupo escolhido.</p>
+</div></section>
+
+<section class="sec sec-alt" aria-labelledby="elite-t"><div class="wrap">
+  <div class="cab"><p class="eyebrow">A Elite</p><h2 id="elite-t">Por que fazer o seu consórcio com a Elite</h2></div>
+  <div class="grade grade-3">
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></div><h3>Duas administradoras</h3><p>Chevrolet Consórcio para automóveis e caminhões; Consórcio Canopus para imóveis e planos selecionados de automóvel. Você compara opções num só atendimento.</p></div>
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.3"/><path d="M3 20c.9-3.4 3.2-5.2 6-5.2s5.1 1.8 6 5.2"/><path d="M15.5 5a3.2 3.2 0 0 1 0 6.2"/><path d="M17.5 14.9c1.8.6 3 2.3 3.5 5.1"/></svg></div><h3>Atendimento dos sócios</h3><p>A Elite é conduzida pelos sócios Alan e Juliana, em Salvador, com atendimento direto pelo WhatsApp.</p></div>
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.6c0 4.6 3.1 7.9 7.5 9.4 4.4-1.5 7.5-4.8 7.5-9.4V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></div><h3>Portal do cliente</h3><p>Depois da adesão, você recebe um link individual para acompanhar a jornada do plano e o progresso das parcelas.</p></div>
+  </div>
+</div></section>
+
+<section class="sec" aria-labelledby="faq-t"><div class="wrap">
+  <div class="cab"><p class="eyebrow">Tire suas dúvidas</p><h2 id="faq-t">Perguntas frequentes</h2></div>
+  <div class="faq">
+    <details><summary>Consórcio tem juros?</summary><div class="resp"><p>No consórcio, o lugar dos juros é ocupado pela taxa de administração, diluída nas parcelas. O custo do plano soma essa taxa ao fundo de reserva e ao seguro quando o grupo prevê, e todos esses valores constam no contrato antes da assinatura.</p></div></details>
+    <details><summary>Quando eu recebo a carta de crédito?</summary><div class="resp"><p>Na contemplação, que acontece por sorteio ou por lance nas assembleias mensais. A data depende do resultado de cada assembleia; a Elite explica como funcionam o sorteio e os lances do seu grupo.</p></div></details>
+    <details><summary>Preciso dar entrada?</summary><div class="resp"><p>O consórcio começa pela primeira parcela. O lance é opcional e serve para quem quer buscar a contemplação mais cedo.</p></div></details>
+    <details><summary>A Elite é a administradora do consórcio?</summary><div class="resp"><p>A Elite é consultoria. Os grupos são administrados pela Chevrolet Consórcio e pelo Consórcio Canopus: você assina o contrato com a administradora, e a Elite orienta a escolha, faz a adesão com você e acompanha a sua cota.</p></div></details>
+    <details><summary>E se eu precisar sair do grupo?</summary><div class="resp"><p>A Lei 11.795/2008 prevê a devolução dos valores pagos ao fundo comum, com os descontos previstos em contrato. O momento da devolução segue a lei e o contrato do grupo, por sorteio da cota ou no encerramento do grupo. A Elite orienta você em cada etapa.</p></div></details>
+    <details><summary>Como acompanho a minha cota?</summary><div class="resp"><p>Depois da adesão, a Elite envia um link individual do portal do cliente. Nele você vê a jornada do seu plano, o progresso das parcelas e a próxima parcela. Para receber o link de novo, chame a Elite no WhatsApp.</p></div></details>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap"><div class="cta">
+    <h2>Vamos planejar a sua conquista?</h2>
+    <p class="lead">Deixe seu contato e um consultor da Elite envia crédito, prazo e parcela dos grupos disponíveis para o seu imóvel, automóvel ou caminhão.</p>
+    <div class="acoes">
+      <a class="btn btn-ouro" href="cadastro.html?sim=Pedido%20de%20simula%C3%A7%C3%A3o%20pelo%20site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.2"/><path d="M8.5 7h7"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01M8.5 15h.01M12 15h.01M15.5 15h.01M8.5 18h.01M12 18h.01"/></svg> Pedir minha simulação</a>
+      <a class="btn btn-wa" href="https://wa.me/5571993489578?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Elite%20e%20quero%20falar%20sobre%20cons%C3%B3rcio." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24s8.23 3.7 8.23 8.24-3.69 8.24-8.24 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.16.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.13-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></svg> WhatsApp</a>
+    </div>
+  </div></div></section>
+</main>
+
+<footer class="rodape">
+  <div class="wrap">
+    <div class="rod-grid">
+      <div>
+        <a class="marca" href="./" aria-label="Elite Consultoria e Consórcios, página inicial"><img src="elite-symbol-96.webp" width="44" height="34" alt=""><span><span class="wm">ELITE</span><small>CONSULTORIA E CONSÓRCIOS</small></span></a>
+        <p style="margin-top:14px">Consultoria de consórcio de imóvel, automóvel e caminhão em Salvador/BA, com grupos da Chevrolet Consórcio e do Consórcio Canopus.</p>
+      </div>
+      <nav aria-label="Páginas do site">
+        <h2>Site</h2>
+        <ul>
+          <li><a href="./">Início</a></li>
+          <li><a href="consorcio-imovel.html">Consórcio de imóvel</a></li>
+          <li><a href="consorcio-automovel.html">Consórcio de automóvel</a></li>
+          <li><a href="quem-somos.html">Quem somos</a></li>
+          <li><a href="contato.html">Contato</a></li>
+          <li><a href="privacidade.html">Política de privacidade</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h2>Atendimento</h2>
+        <ul>
+          <li><a href="https://wa.me/5571993489578?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Elite%20e%20quero%20falar%20sobre%20cons%C3%B3rcio." target="_blank" rel="noopener">WhatsApp (71) 99348-9578</a></li>
+          <li><a href="https://www.instagram.com/eliteconsultoriaeconsorcios/" target="_blank" rel="noopener">Instagram @eliteconsultoriaeconsorcios</a></li>
+          <li><a href="cadastro.html?sim=Pedido%20de%20simula%C3%A7%C3%A3o%20pelo%20site">Pedir minha simulação</a></li>
+          <li><a href="cadastro.html">Quero ser atendido</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="rod-base">
+      <p>© <span id="ano">2026</span> Elite Consultoria e Consórcios · Salvador/BA</p>
+      <p>A Elite é consultoria de consórcio. Os grupos são administrados pela Chevrolet Consórcio e pelo Consórcio Canopus.</p>
+      <p>Tecnologia VIZIO</p>
+      <p><a class="rod-equipe" href="./app">Área da equipe</a></p>
+    </div>
+  </div>
+</footer>
+
+<a class="wa-float" href="https://wa.me/5571993489578?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Elite%20e%20quero%20falar%20sobre%20cons%C3%B3rcio." target="_blank" rel="noopener" aria-label="Falar com a Elite no WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24s8.23 3.7 8.23 8.24-3.69 8.24-8.24 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.16.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.13-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></svg></a>
 </body>
 </html>
