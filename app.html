@@ -282,7 +282,11 @@ tbody tr.clk{cursor:pointer}tbody tr.clk:focus-visible{outline:3px solid var(--f
 .ovl{position:fixed;inset:0;background:rgba(16,18,24,.5);display:flex;align-items:center;justify-content:center;z-index:400;padding:16px}
 .modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;max-width:600px;width:100%;max-height:92vh;overflow:auto;box-shadow:var(--shadow-pop);animation:rise .18s ease both}
 .modal h3{padding:16px 20px;border-bottom:1px solid var(--border2);font-size:1.08rem;color:var(--head)}
-.modal .body{padding:16px 20px}.modal .foot2{padding:12px 20px;border-top:1px solid var(--border2);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.modal .body{padding:16px 20px}
+.pl-st{color:var(--muted);font-size:.84rem;margin:0 0 10px}.pl-ac{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.pl-sec{border-top:1px solid var(--border2);padding-top:12px;margin-top:4px}
+.btn.pl-des{color:var(--danger)}.pl-err{background:var(--danger-bg);color:var(--danger);border-radius:10px;padding:10px 12px;font-size:.86rem;font-weight:600;margin:0 0 10px}
+.pl-aviso{background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:10px 12px;font-size:.86rem;color:var(--text);margin:0 0 12px}.pl-aviso b{color:var(--head)}
+@media(max-width:520px){.pl-ac .btn{flex:1 1 100%}}.modal .foot2{padding:12px 20px;border-top:1px solid var(--border2);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{margin-bottom:12px}
 .field label{display:block;font-size:.78rem;color:var(--muted);font-weight:650;margin-bottom:6px}
 .field input,.field select,.field textarea{width:100%;background:var(--surface);border:1.5px solid var(--border-in);border-radius:10px;padding:9px 12px;color:var(--text);font:inherit;font-size:.9rem;min-height:42px}
@@ -1500,7 +1504,7 @@ window.APP=(function(){
   }
 
   /* ================= MINI-GRÁFICOS (SVG puro — sem libs, CSP-safe) ================= */
-  function fmtK(n){n=Number(n)||0;var a=Math.abs(n);if(a>=1e6)return (n/1e6).toFixed(a%1e6?1:0)+"M";if(a>=1e3)return (a<1e4&&a%1e3?(n/1e3).toFixed(1):Math.round(n/1e3))+"k";return String(Math.round(n));}  /* 3.500 → 3.5k (abaixo de 10 mil, uma casa) */
+  function fmtK(n){n=Number(n)||0;var a=Math.abs(n),s;if(a>=999500)s=(n/1e6).toFixed(1).replace(/\.0$/,"")+"M";else if(a>=999.5)s=(a<9950?(n/1e3).toFixed(1).replace(/\.0$/,""):String(Math.round(n/1e3)))+"k";else s=String(Math.round(n));return s.replace(".",",");}  /* 3.500 → 3,5k; 1.500.000 → 1,5M (vírgula decimal pt-BR; abaixo de 10 mil, uma casa); arredonda antes de escolher a unidade: 9.999 → 10k, 999.999 → 1M */
   var _MES3=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
   function mesLabel(ym){var p=String(ym).split("-");return (_MES3[Number(p[1])-1]||"")+"/"+String(p[0]).slice(2);}
   function ultimosMeses(n){var out=[],d=dHoje();for(var i=n-1;i>=0;i--){var x=new Date(d.getFullYear(),d.getMonth()-i,1);out.push(x.getFullYear()+"-"+("0"+(x.getMonth()+1)).slice(-2));}return out;}
@@ -2403,20 +2407,124 @@ window.APP=(function(){
         return false;
       }, id?'<button class="btn ghost sm" onclick="APP.portalLink(\''+id+'\')">'+ic("link")+'Link do cliente</button>':"");
   }
+  /* ---- Link do portal do cliente (2.0.3) ----
+     O link mostrado é sempre o que está gravado em co_portal_links: o modal lê do banco o link ativo do contrato a cada abertura.
+     Toda gravação filtra por org_id E contrato_id (a RLS sozinha deixa passar quem tem vínculo com 2 empresas).
+     O link só aparece depois de lido ou gravado; erro de leitura ou gravação fica na tela, sem link.
+     Gerar link novo = desativar o ativo + inserir outro (2 comandos). Com a migration D4, o banco aceita 1 link ativo por contrato:
+     se outro acesso gerou ao mesmo tempo, o insert volta 23505 e a tela relê e mostra o link que ficou valendo.
+     "Abrir portal" abre com &ver=1 (visualização da equipe: o portal mostra os dados e guarda nada no aparelho);
+     o link para o cliente (campo e Copiar link) segue sem o &ver=1. */
+  var PL={id:null,seq:0,ocupado:false,link:null,tentar:null};
+  function plUrl(t,ver){return location.origin+location.pathname.replace(/[^/]*$/,"")+"portal.html?t="+encodeURIComponent(t)+(ver?"&ver=1":"");}
+  function plToken(){return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).slice(0,24);}
+  /* erro do servidor em português para quem usa a Central; o texto técnico fica só no console */
+  function plMsg(e){var c=String((e&&e.code)||""),m=String((e&&(e.message||e.details))||"");
+    try{console.warn("[link do cliente]",c,m);}catch(_){}
+    if(c==="PGRST301"||c==="PGRST303"||/jwt|expired/i.test(m))return "a sessão expirou. Entre de novo na Central e repita";
+    if(c==="42501"||/row-level security|permission denied/i.test(m))return "esta conta precisa de permissão para este contrato. Confira o acesso com o gestor da equipe";
+    if(c==="23505")return "este contrato já tem um link ativo";
+    if(!e||(!c&&/fetch|network|load failed|internet/i.test(m)))return "a conexão com a internet caiu. Confira a internet e toque em Tentar de novo";
+    return "o servidor recusou o pedido"+(c?" (código "+c+")":"");}
+  function plVenceu(l){return !!(l&&l.expira_em&&new Date(l.expira_em).getTime()<=Date.now());}
+  function plBox(s){var b=document.getElementById("pl_box");return b&&s===PL.seq?b:null;}
+  function plAtivo(id){return SB.from("co_portal_links").select("*").eq("org_id",S.org.id).eq("contrato_id",id).eq("ativo",true).order("created_at",{ascending:false}).limit(1);}
+  function plDesligar(id){return SB.from("co_portal_links").update({ativo:false}).eq("org_id",S.org.id).eq("contrato_id",id).eq("ativo",true).select("id");}
+  /* update que volta 0 linhas (sem erro): relê o histórico do contrato para dizer o estado real */
+  function plConfere(id){return SB.from("co_portal_links").select("id,ativo").eq("org_id",S.org.id).eq("contrato_id",id).then(function(h){
+    var d=h.data||[];return {error:h.error,total:d.length,ativos:d.filter(function(x){return x.ativo;}).length};});}
+  /* clique duplo/toque duplo: os botões da confirmação esperam 400 ms depois de ela aparecer */
+  function plCedo(){return !!(PL.confAte&&Date.now()<PL.confAte);}
   function portalLink(id){
     var c=S.contratos.find(function(x){return x.id===id;}); if(!c){return;}
-    // reusa token existente ou cria
-    var token=(c._token)||((window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).slice(0,24));
-    SB.from("co_portal_links").upsert({token:token,org_id:S.org.id,contrato_id:id,ativo:true},{onConflict:"token"}).then(function(){
-      c._token=token;
-      var url=location.origin+location.pathname.replace(/[^/]*$/,"")+"portal.html?t="+token;
-      modal("Link de acompanhamento do cliente",
-        '<p style="color:var(--muted);font-size:.86rem;margin-bottom:10px">Envie este link para <b class="v-head">'+esc(clienteNome(c.cliente_id))+'</b>. Ele acompanha o processo em tempo real e recebe o aviso de contemplação com uma mensagem de apoio.</p>'+
-        '<div class="field"><label>Link</label><input id="pl_url" value="'+esc(url)+'" readonly onclick="this.select()"></div>'+
-        '<button class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById(\'pl_url\').value);APP.toast(\'Link copiado!\',\'ok\')">'+ic("copy")+'Copiar link</button> '+
-        '<a class="btn ghost" href="'+esc(url)+'" target="_blank">Abrir portal</a>',
-        null);
-    });
+    PL={id:id,seq:PL.seq+1,ocupado:false,link:null,tentar:null,nome:clienteNome(c.cliente_id)};
+    modal("Link de acompanhamento do cliente",
+      '<p style="color:var(--muted);font-size:.86rem;margin-bottom:10px">Link de <b class="v-head">'+esc(PL.nome)+'</b>. Ele acompanha o processo em tempo real e recebe o aviso de contemplação com uma mensagem de apoio.</p>'+
+      '<div id="pl_box"></div>',null,"",{fundoFixo:true,trava:function(){return PL.ocupado;}});
+    plCarregar(true);
+  }
+  /* lê o link ativo; o 1º link do contrato sai na hora (auto), e o contrato que já teve link desativado espera a Elite gerar outro */
+  function plCarregar(auto){
+    var id=PL.id,s=++PL.seq;PL.tentar=function(){plCarregar(auto);};PL.link=null;
+    plRender(s,"espera","Buscando o link do cliente…");
+    var falha=function(e){if(plBox(s))plRender(s,"erro","A leitura do link falhou: "+plMsg(e)+".");};
+    plAtivo(id).then(function(r){
+      if(!plBox(s))return;
+      if(r.error){falha(r.error);return;}
+      var l=(r.data||[])[0];
+      if(l){PL.link=l;plRender(s,plVenceu(l)?"vencido":"ativo");return;}
+      return SB.from("co_portal_links").select("id").eq("org_id",S.org.id).eq("contrato_id",id).limit(1).then(function(h){
+        if(!plBox(s))return;
+        if(h.error){falha(h.error);return;}
+        if((h.data||[]).length||!auto){plRender(s,"desativado");return;}
+        plGravarNovo(false);
+      });
+    }).catch(falha);
+  }
+  function plGravarNovo(trocar){
+    if(PL.ocupado||plCedo())return;
+    var me=PL,id=PL.id,s=++PL.seq,tok=plToken(),tinha=!!PL.link;me.ocupado=true;me.tentar=function(){plGravarNovo(trocar);};
+    plRender(s,"espera","Gravando o link…");
+    var fim=function(est,msg){me.ocupado=false;if(plBox(s))plRender(s,est,msg);};
+    (trocar?plDesligar(id):Promise.resolve({error:null,data:[]})).then(function(r1){
+      if(r1.error){fim("erro","A troca do link falhou: "+plMsg(r1.error)+". O link atual segue valendo.");return;}
+      if(trocar&&tinha&&!(r1.data||[]).length)return plConfere(id).then(function(c){
+        if(c.error){fim("erro","A troca do link falhou: "+plMsg(c.error)+". Toque em Tentar de novo.");return;}
+        if(c.ativos){fim("erro","O servidor manteve o link atual ativo. O link atual segue valendo: toque em Tentar de novo.");return;}
+        if(!c.total){fim("erro","O servidor deixou de mostrar o link deste contrato para esta conta: o acesso desta conta à empresa mudou. Entre de novo na Central para conferir o link.");return;}
+        return inserir();});
+      return inserir();
+    }).catch(function(e){fim("erro","A gravação do link falhou: "+plMsg(e)+".");});
+    function inserir(){
+      return SB.from("co_portal_links").insert({token:tok,org_id:S.org.id,contrato_id:id,ativo:true}).select("*").then(function(r2){
+        if(r2.error&&String(r2.error.code)==="23505"){me.ocupado=false;
+          toast("O link deste contrato acabou de ser gerado em outro acesso. Este é o link que vale.","warn");
+          if(plBox(s))plCarregar(false);return;}
+        if(r2.error){fim("erro","A gravação do link falhou: "+plMsg(r2.error)+"."+(trocar?" O link anterior já está desativado: toque em Tentar de novo para gerar o link novo.":""));return;}
+        var l=(r2.data||[])[0];
+        if(!l||l.token!==tok){me.ocupado=false;if(plBox(s))plCarregar(false);return;}
+        me.link=l;if(trocar)toast("Link novo gerado. O link anterior deixou de abrir.","ok");
+        fim("ativo");
+      });
+    }
+  }
+  function plDesativar(){
+    if(PL.ocupado||plCedo())return;
+    var me=PL,id=PL.id,s=++PL.seq;me.ocupado=true;me.tentar=plDesativar;
+    plRender(s,"espera","Desativando o link…");
+    var fim=function(est,msg){me.ocupado=false;if(plBox(s))plRender(s,est,msg);};
+    plDesligar(id).then(function(r){
+      if(r.error){fim("erro","A desativação do link falhou: "+plMsg(r.error)+". O link segue ativo.");return;}
+      if((r.data||[]).length){me.link=null;toast("Link desativado. Na próxima abertura, o cliente vê o aviso de link desativado.","ok");fim("desativado");return;}
+      return plConfere(id).then(function(c){
+        if(c.error){fim("erro","A desativação do link ficou por confirmar: "+plMsg(c.error)+". Toque em Tentar de novo.");return;}
+        if(c.ativos){fim("erro","O servidor manteve o link ativo. O link segue ativo: toque em Tentar de novo.");return;}
+        if(!c.total){fim("erro","O servidor deixou de mostrar o link deste contrato para esta conta: o acesso desta conta à empresa mudou. Entre de novo na Central para conferir o link.");return;}
+        me.link=null;toast("Este link já estava desativado por outro acesso.","ok");fim("desativado");});
+    }).catch(function(e){fim("erro","A desativação do link falhou: "+plMsg(e)+". O link segue ativo.");});
+  }
+  function plPedir(tipo){if(PL.ocupado||plCedo())return;if(tipo==="voltar"){plRender(++PL.seq,PL.link?"ativo":"desativado");return;}plRender(++PL.seq,"conf-"+tipo);}
+  function plTentar(){if(!PL.ocupado&&PL.tentar)PL.tentar();}
+  function plCopiar(){var i=document.getElementById("pl_url");if(!i)return;
+    var manual=function(){i.focus();i.select();toast("Link selecionado: copie com Ctrl+C ou toque e segure.","warn");};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(i.value).then(function(){toast("Link copiado!","ok");},manual);else manual();}
+  function plRender(s,est,msg){
+    var b=plBox(s);if(!b)return;var l=PL.link,h="";PL.confAte=/^conf-/.test(est)?Date.now()+400:0;
+    var bt=function(cls,fn,txt,icone,idf){return '<button type="button" class="btn'+(cls?" "+cls:"")+'"'+(idf?' id="pl_f"':'')+' onclick="APP.'+fn+'">'+(icone?ic(icone):"")+txt+'</button>';};
+    if(est==="espera")h='<p class="pl-st" role="status">'+esc(msg)+'</p>';
+    else if(est==="erro")h='<div class="pl-err" role="alert">'+esc(msg)+'</div><div class="pl-ac">'+bt("","plTentar()","Tentar de novo","refresh",1)+'</div>';
+    else if(est==="ativo")h='<div class="field"><label>Link para enviar ao cliente</label><input id="pl_url" aria-label="Link para enviar ao cliente" value="'+esc(plUrl(l.token))+'" readonly onclick="this.select()"></div>'+
+      (l.expira_em?'<p class="pl-st">Válido até '+dBR(dataSP(l.expira_em))+'.</p>':'')+
+      '<div class="pl-ac">'+bt("","plCopiar()","Copiar link","copy",1)+'<a class="btn ghost" id="pl_abrir" href="'+esc(plUrl(l.token,1))+'" target="_blank" rel="noopener">Abrir portal</a></div>'+
+      '<p class="pl-st">Abrir portal mostra a visualização da equipe: o link fica guardado só no aparelho do cliente.</p>'+
+      '<div class="pl-ac pl-sec">'+bt("ghost","plPedir(\'novo\')","Gerar link novo","refresh")+bt("ghost pl-des","plPedir(\'desativar\')","Desativar link")+'</div>';
+    else if(est==="vencido")h='<div class="pl-aviso" role="status"><b>O link deste contrato venceu em '+dBR(dataSP(l.expira_em))+'.</b> Gere um link novo e envie ao cliente para ele seguir acompanhando.</div><div class="pl-ac">'+bt("","plGravarNovo(true)","Gerar link novo","refresh",1)+'</div>';
+    else if(est==="desativado")h='<div class="pl-aviso" role="status"><b>O link deste contrato está desativado.</b> O cliente vê o aviso de link desativado. Para liberar o acompanhamento de novo, gere um link novo e envie ao cliente.</div><div class="pl-ac">'+bt("","plGravarNovo(true)","Gerar link novo","refresh",1)+'</div>';
+    else if(est==="conf-desativar")h='<div class="pl-aviso" role="group" aria-labelledby="pl_ct"><b id="pl_ct">Desativar o link de '+esc(PL.nome)+'?</b> O acompanhamento fecha em todos os aparelhos que têm este link. Para liberar de novo, gere um link novo.</div><div class="pl-ac">'+bt("rose","plDesativar()","Desativar link","",1)+bt("ghost","plPedir(\'voltar\')","Manter o link")+'</div>';
+    else if(est==="conf-novo")h='<div class="pl-aviso" role="group" aria-labelledby="pl_ct"><b id="pl_ct">Gerar um link novo para '+esc(PL.nome)+'?</b> O link atual deixa de abrir em todos os aparelhos. Depois, envie o link novo ao cliente.</div><div class="pl-ac">'+bt("","plGravarNovo(true)","Gerar link novo","refresh",1)+bt("ghost","plPedir(\'voltar\')","Manter o atual")+'</div>';
+    b.innerHTML=h;
+    var f=b.querySelector("#pl_url")||b.querySelector("#pl_f"),ae=document.activeElement;
+    if(f&&(!ae||ae===document.body||!document.contains(ae)||b.contains(ae)||ae.closest&&!ae.closest(".modal")))try{f.focus({preventScroll:true});}catch(_){}
   }
 
   /* ---- Link público de auto-cadastro (lead entra direto na base) ---- */
@@ -3680,12 +3788,13 @@ window.APP=(function(){
   }
 
   /* ---------- modal infra ---------- */
-  function modal(title,body,onSave,extraFoot){
+  function modal(title,body,onSave,extraFoot,opts){opts=opts||{};
     var ovl=document.createElement("div");ovl.className="ovl";ovl.id="mOvl";
     ovl.innerHTML='<div class="modal" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><h3>'+title+'</h3><div class="body">'+body+'</div><div class="foot2">'+(extraFoot||"")+'<button class="btn ghost" onclick="APP.closeModal()">Fechar</button>'+(onSave?'<button class="btn" id="mSave">Salvar</button>':"")+'</div></div>';
     /* padrão do ecossistema: modal com dados (tem Salvar) não fecha no backdrop; nada fecha durante a gravação */
-    var gravando=function(){var b=document.getElementById("mSave");return !!(b&&b.disabled);};
-    ovl.addEventListener("click",function(e){if(e.target===ovl&&!onSave&&!gravando())closeModal();});
+    /* opts.fundoFixo: o clique no fundo fica sem efeito (o 2º clique de um clique duplo cai no fundo); opts.trava(): gravação em curso */
+    var gravando=function(){var b=document.getElementById("mSave");return !!(b&&b.disabled)||!!(opts.trava&&opts.trava());};
+    ovl.addEventListener("click",function(e){if(e.target===ovl&&!onSave&&!opts.fundoFixo&&!gravando())closeModal();});
     ovl._esc=function(e){if(e.key==="Escape"&&!gravando())closeModal();};
     document.addEventListener("keydown",ovl._esc);
     document.body.appendChild(ovl);
@@ -3802,6 +3911,14 @@ window.APP=(function(){
   }
   /* ---------- Novidades (todas as versões, da mais recente para a mais antiga) ---------- */
   var NOVIDADES=[
+    {v:"2.0.3",d:"09/12/2026",t:"Link do cliente sob o controle da Elite",i:[
+      "O botão Link do cliente mostra sempre o mesmo link do contrato, guardado no servidor: pode recarregar a Central ou abrir em outro aparelho que o link continua o mesmo.",
+      "Desativar link: com um toque e a confirmação, o acompanhamento fecha em todos os aparelhos que têm aquele link, e o cliente vê o aviso de link desativado.",
+      "Gerar link novo: o link anterior deixa de abrir e o contrato fica com um único link valendo, pronto para enviar ao cliente pelo WhatsApp.",
+      "O link aparece na tela depois de gravado no servidor; se a gravação falhar, a tela explica o motivo em português claro e oferece Tentar de novo.",
+      "Clique duplo e toque duplo ficam sob controle: a janela do link segue aberta e cada confirmação grava uma vez só.",
+      "Abrir portal mostra a visualização da equipe, com a faixa Visualização da equipe: a conferência fica completa e o link do cliente fica guardado só no aparelho dele.",
+      "Valores curtos dos gráficos com vírgula, como 3,5k e 1,2M."]},
     {v:"2.0.2",d:"09/12/2026",t:"Data certa à noite, gráficos claros e primeiros passos guiados",i:[
       "A data de hoje segue o horário de Brasília o dia inteiro: depois das 21h a Agenda, o Calendário, os formulários e as parcelas do dia continuam no dia certo.",
       "Saudação, data do topo, horário de chegada dos leads e data dos documentos emitidos seguem o horário de Brasília em qualquer aparelho.",
@@ -4010,7 +4127,7 @@ window.APP=(function(){
     formContrato:formContrato,qcon:qcon,conFiltro:conFiltro,conSort:conSort,abrirContrato:abrirContrato,voltarContratos:voltarContratos,
     imprimirContrato:imprimirContrato,uploadAssinado:uploadAssinado,baixarAssinado:baixarAssinado,removerAssinado:removerAssinado,
     criarCronograma:criarCronograma,marcarPaga:marcarPaga,estornarPaga:estornarPaga,toggleContemplado:toggleContemplado,delContrato:delContrato,
-    portalLink:portalLink,cadastroLink:cadastroLink,formLanc:formLanc,delLanc:delLanc,
+    portalLink:portalLink,plCopiar:plCopiar,plPedir:plPedir,plDesativar:plDesativar,plGravarNovo:plGravarNovo,plTentar:plTentar,cadastroLink:cadastroLink,formLanc:formLanc,delLanc:delLanc,
     finSetPer:finSetPer,finSetCons:finSetCons,finSetFrom:finSetFrom,finSetTo:finSetTo,finCSVLanc:finCSVLanc,finCSVReceber:finCSVReceber,finCSVComissoes:finCSVComissoes,finCSVParceria:finCSVParceria,irFicha:irFicha,irContrato:irContrato,
     calNav:calNav,calHoje:calHoje,calDia:calDia,calEdit:calEdit,calNovoEvento:calNovoEvento,
     qv:qv,vcons:vcons,dragStart:dragStart,dragEnd:dragEnd,dragOver:dragOver,dragLeave:dragLeave,drop:drop,
@@ -4032,7 +4149,7 @@ if(document.readyState!=="loading")APP.boot();
 </script>
 <script>
 /* VERSÃO DO APP — bumpar a CADA deploy. É por este número que o push compara. */
-window.APP_VERSION = '2.0.2';   /* §14.2: nunca const */
+window.APP_VERSION = '2.0.3';   /* §14.2: nunca const */
 
 /* PUSH DE ATUALIZAÇÃO — padrão VIZIO §14.
    Publicar não é entregar: entregue é quando o código novo roda no navegador do cliente.

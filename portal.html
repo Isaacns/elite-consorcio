@@ -45,6 +45,8 @@ h1,h2,h3,.wm{font-family:var(--font-display);letter-spacing:-.01em}
 .empresa{font-size:.82rem;color:var(--muted);flex:1 1 0;min-width:0;text-align:right}.empresa b{color:var(--text)}
 .sair{display:inline-flex;align-items:center;justify-content:center;gap:4px;background:none;border:1px solid var(--border);color:var(--text);font:inherit;font-size:.82rem;padding:10px 14px;border-radius:10px;cursor:pointer;min-height:44px;min-width:44px}
 .sair[hidden]{display:none}
+/* ?ver=1: faixa discreta da visualização da equipe (conferência pela Central) */
+.equipe{font-size:.76rem;color:var(--muted);border:1px dashed var(--gold-border);border-radius:10px;padding:8px 12px;margin:-8px 0 16px;text-align:center}.equipe[hidden]{display:none}.equipe b{color:var(--gold-l);font-weight:700}
 .sair:hover{border-color:var(--gold-d)}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:16px}
 .hello{font-size:.9rem;color:var(--muted)}.hello b{color:var(--white)}
@@ -126,6 +128,7 @@ h1[tabindex="-1"]:focus{outline:none}
     <div class="empresa" id="empresa"></div>
     <button type="button" class="sair" id="sair" aria-haspopup="dialog" hidden>Sair deste aparelho</button>
   </div>
+  <div class="equipe" id="equipe" role="note" hidden><b>Visualização da equipe</b> · o link do cliente fica guardado só no aparelho dele.</div>
   <div id="content"><div class="loading" role="status">Carregando seu acompanhamento…</div></div>
   <dialog class="dlg" id="dlgSair" aria-labelledby="dlgSairT" aria-describedby="dlgSairD">
     <h2 id="dlgSairT">Sair deste aparelho?</h2>
@@ -155,7 +158,7 @@ h1[tabindex="-1"]:focus{outline:none}
   var WA_ELITE="5571993489578", WA_ELITE_TXT="(71) 99348-9578";
   function waElite(txt){return "https://wa.me/"+WA_ELITE+"?text="+encodeURIComponent(txt);}
   // Versão do portal (aparece no rodapé; serve para conferir o que está no ar)
-  var PORTAL_VERSION="2026.12.09-v4";
+  var PORTAL_VERSION="2026.12.09-v5";
   document.getElementById("ver").textContent="Portal do cliente · versão "+PORTAL_VERSION;
   function err(titulo,msg,botao,txtWa,repetir,icone){
     var c=document.getElementById("content");
@@ -195,10 +198,14 @@ h1[tabindex="-1"]:focus{outline:none}
   function lerGuardado(){var t=ler(CHAVE);if(!t)return "";var em=Number(ler(CHAVE_EM))||0,idade=Date.now()-em;
     if(idade>=0&&idade<PRAZO_MS)return t;esquecer();vencido=true;if(iosIcone)gravar(CHAVE_EM,"0");return "";}
 
-  var tokenUrl=q("t"), guardado=lerGuardado(), token=tokenUrl||guardado, valido="", SB=null;
+  // ?ver=1 (botão "Abrir portal" da Central): visualização da equipe. Abre só pelo ?t= da URL e deixa o armazenamento do
+  // aparelho como está: grava nada, apaga nada (nem o link de outro contrato já guardado aqui) e esconde "Sair deste aparelho".
+  var VER=q("ver")==="1";
+  if(VER)document.getElementById("equipe").hidden=false;
+  var tokenUrl=q("t"), guardado=VER?"":lerGuardado(), token=tokenUrl||guardado, valido="", SB=null;
   // Ícone do iPhone fechado: pela saída (data da saída) ou pelo prazo vencido (data "0").
-  var fechadoIcone=iosIcone&&!ler(CHAVE)?ler(CHAVE_EM):"";
-  function atualizarSair(){document.getElementById("sair").hidden=!(valido||ler(CHAVE));}
+  var fechadoIcone=!VER&&iosIcone&&!ler(CHAVE)?ler(CHAVE_EM):"";
+  function atualizarSair(){document.getElementById("sair").hidden=VER||!(valido||ler(CHAVE));}
   function limparUrl(){try{if(location.search)history.replaceState(null,"",location.pathname+location.hash);}catch(e){}}
   function errSaiu(){err("Pronto: este aparelho saiu do seu acompanhamento",(iosIcone?"Para concluir, remova o ícone “Meu consórcio” da Tela de Início. ":"")+"Para ver de novo, abra o link individual que a Elite enviou pelo WhatsApp.","Pedir meu link no WhatsApp","Olá! Quero receber o link do meu acompanhamento de consórcio.",false,"✓");}
   function errVencido(){err("Abra de novo pelo link da Elite",iosIcone?
@@ -222,7 +229,7 @@ h1[tabindex="-1"]:focus{outline:none}
   function carregar(denovo){
     if(!token){errSemLink();return;}
     if(!CFG.supabaseUrl||!window.supabase){if(denovo){location.reload();return;}errConexao();return;}
-    if(!SB)SB=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{db:{schema:"consorcio"}});
+    if(!SB)SB=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{db:{schema:"consorcio"},auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
     if(denovo)document.getElementById("content").innerHTML='<div class="loading" role="status">Carregando seu acompanhamento…</div>';
     atualizarSair();
     // Resposta que chega depois do "Sair deste aparelho" (ou de outro pedido) é descartada: o sair() zera o token.
@@ -231,12 +238,12 @@ h1[tabindex="-1"]:focus{outline:none}
       if(pedido!==token)return;
       if(r.error||!r.data){errConexao();return;}
       // Link desativado ou trocado pela Elite: o aparelho esquece e explica. Outro erro preserva o link guardado.
-      if(LINK_OFF[r.data.erro]){esquecer(token);token="";valido="";errLinkVencido();return;}
+      if(LINK_OFF[r.data.erro]){if(!VER)esquecer(token);token="";valido="";errLinkVencido();return;}
       if(r.data.erro){errConexao();return;}
       valido=token;
       // Só abrir pelo link (?t=) grava e renova a data; no ícone do iPhone, só a primeira abertura grava.
       // Fora do iPhone/iPad o ?t= sai da URL quando ficou guardado.
-      if(token&&tokenUrl===token&&!(iosIcone&&guardado===token)&&guardar(token)&&!ehIOS())limparUrl();
+      if(!VER&&token&&tokenUrl===token&&!(iosIcone&&guardado===token)&&guardar(token)&&!ehIOS())limparUrl();
       render(r.data);
       atualizarSair();
       if(denovo){var h=document.querySelector("h1.title");if(h){h.setAttribute("tabindex","-1");h.focus({preventScroll:true});}}
