@@ -876,12 +876,18 @@ window.APP=(function(){
   function n0(n){return (Number(n)||0).toLocaleString("pt-BR");}
   function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   function ini(s){var p=String(s||"?").trim().split(/\s+/);return((p[0][0]||"?")+(p[1]?p[1][0]:"")).toUpperCase();}
-  function dBR(s){if(!s)return "—";var p=String(s).slice(0,10).split("-");return p.length===3?(p[2]+"/"+p[1]+"/"+p[0]):s;}
-  function today(){return new Date().toISOString().slice(0,10);}
+  function dBR(s){if(!s)return "—";if(String(s).length>10)s=dataSP(s);var p=String(s).slice(0,10).split("-");return p.length===3?(p[2]+"/"+p[1]+"/"+p[0]):s;}
+  /* hoje = data de Brasília (das 21h à meia-noite o UTC já é o dia seguinte) */
+  function today(){return hojeSP();}
+  /* meia-noite local do dia de hoje (Brasília), para contas de calendário: mês, semana, períodos */
+  function dHoje(){var t=today();return new Date(+t.slice(0,4),+t.slice(5,7)-1,+t.slice(8,10));}
   /* data (AAAA-MM-DD) no horário de Brasília: data pura fica como está; data e hora (UTC do banco) é convertida */
   function dataSP(v){var s=String(v||"");if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;var d=new Date(v);if(isNaN(d.getTime()))return s.slice(0,10);
     try{return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).format(d);}catch(_){return s.slice(0,10);}}
   function hojeSP(){return dataSP(new Date());}
+  /* hora (0–23) e textos de data no horário de Brasília, valendo em aparelho com outro fuso */
+  function horaSP(d){d=d||new Date();try{return +new Intl.DateTimeFormat("en-GB",{timeZone:"America/Sao_Paulo",hour:"numeric",hourCycle:"h23"}).format(d)%24;}catch(_){return d.getHours();}}
+  function dataTxtSP(d,o){d=d||new Date();o=o||{};var z={timeZone:"America/Sao_Paulo"};for(var k in o)z[k]=o[k];try{return d.toLocaleDateString("pt-BR",z);}catch(_){return d.toLocaleDateString("pt-BR",o);}}
   /* aviso de erro (danger) fica na tela até a pessoa fechar; os demais somem sozinhos.
      acao={rot,fn,ms,foco,volta}: botão no aviso (ex.: Desfazer) por ms (pausa com o mouse ou o foco nele).
      fn devolve false, ou uma promessa que termina em false/erro, para manter o aviso (ex.: gravação que falhou: tenta de novo ali mesmo).
@@ -986,14 +992,19 @@ window.APP=(function(){
   var JANELA={midia_gastos:{col:"data",dias:400},social_metricas:{col:"data",dias:120},social_posts:{ord:"publicado_em",lim:60},campanhas:{ord:"created_at",lim:500}};
   function reload(t){ // reload one collection
     var q=tbl("co_"+t).select("*").eq("org_id",S.org.id),j=JANELA[t];
-    if(j&&j.dias){var d=new Date();d.setDate(d.getDate()-j.dias);q=q.gte(j.col,d.toISOString().slice(0,10));}
+    if(j&&j.dias){var d=dHoje();d.setDate(d.getDate()-j.dias);q=q.gte(j.col,isoLocal(d));}  /* col = data pura (dia local) */
     if(j&&j.lim){q=q.order(j.ord,{ascending:false}).limit(j.lim);}
     if(t==="vendas")return lerPaginas(function(){return tbl("co_vendas").select("*").eq("org_id",S.org.id).order("id",{ascending:true});}).then(function(r){ S[t]=r.data||[]; });
+    /* created_at é data e hora (timestamptz): a janela de 30 dias segue cortada pelo dia UTC, como na 2.0.1.
+       Duas leituras complementares, em paralelo, sem linha em comum: a carga completa (sem os "A revisar" com mais de 30 dias)
+       e só id/contato/origem/data desses "A revisar" antigos (S.clientesRevisar, usados nos grupos da Parceria).
+       O reload termina quando as duas chegam: a Parceria nunca monta os grupos sem os "A revisar" antigos. */
     if(t==="clientes"){var d30r=new Date();d30r.setDate(d30r.getDate()-30);
-      lerPaginas(function(){return tbl("co_clientes").select("id,telefone,email,canal,created_at").eq("org_id",S.org.id).eq("lead_etapa","suspeito").lte("created_at",d30r.toISOString().slice(0,10)).order("id",{ascending:true});})
-        .then(function(r){S.clientesRevisar=r&&!r.error?(r.data||[]):[];},function(){S.clientesRevisar=[];});}
-    if(t==="clientes")return lerPaginas(function(){var d30=new Date();d30.setDate(d30.getDate()-30);
-      return tbl("co_clientes").select("*").eq("org_id",S.org.id).or("lead_etapa.is.null,lead_etapa.neq.suspeito,created_at.gte."+d30.toISOString().slice(0,10)).order("id",{ascending:true});}).then(function(r){ S[t]=r.data||[]; });
+      var rev=lerPaginas(function(){return tbl("co_clientes").select("id,telefone,email,canal,created_at").eq("org_id",S.org.id).eq("lead_etapa","suspeito").lte("created_at",d30r.toISOString().slice(0,10)).order("id",{ascending:true});})
+        .then(function(r){S.clientesRevisar=r&&!r.error?(r.data||[]):[];},function(){S.clientesRevisar=[];});
+      var tudo=lerPaginas(function(){var d30=new Date();d30.setDate(d30.getDate()-30);
+        return tbl("co_clientes").select("*").eq("org_id",S.org.id).or("lead_etapa.is.null,lead_etapa.neq.suspeito,created_at.gte."+d30.toISOString().slice(0,10)).order("id",{ascending:true});}).then(function(r){ S[t]=r.data||[]; });
+      return Promise.all([tudo,rev]);}
     return q.then(function(r){ S[t]=r.data||[]; });
   }
   /* leitura em páginas de 1000 (o teto por resposta do servidor): repete com .range até vir uma página incompleta.
@@ -1242,7 +1253,7 @@ window.APP=(function(){
   function mdVazio(t,s){return '<div class="vazio"><span class="chip">'+ic("check-circle")+'</span><b>'+t+'</b><span>'+s+'</span></div>';}
   function filaMeuDia(pend){
     var pode=canE("captacao")||canE("clientes"),fichas=can("clientes","v");
-    if(!pend.length)return mdVazio("Fila em dia","Todos os leads já receberam o primeiro contato.");
+    if(!pend.length)return haLeads()?mdVazio("Fila em dia","Todos os leads já receberam o primeiro contato."):mdVazio("Fila pronta","Os leads do site e das campanhas entram aqui assim que chegarem.");
     return pend.map(function(c){
       var min=(Date.now()-new Date(c.created_at))/60000,tom=min>60?"danger":min>15?"warn":"ok";
       var meta=[canalInfo(c.canal||"site").n,c.interesse,c.faixa].filter(Boolean).join(" · ");
@@ -1255,8 +1266,8 @@ window.APP=(function(){
   }
   function renderInicio(){
     var nm=(S.member&&S.member.nome)||(S.user&&S.user.email)||"",first=String(nm).trim().split(/\s+/)[0];
-    var h=new Date().getHours(),sauda=h<12?"Bom dia":(h<18?"Boa tarde":"Boa noite");
-    var data=new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+    var h=horaSP(),sauda=h<12?"Bom dia":(h<18?"Boa tarde":"Boa noite");
+    var data=dataTxtSP(null,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
     var hj=today(),vCap=can("captacao","v"),vVen=can("vendas","v"),vCli=can("clientes","v"),vCon=can("contratos","v"),vAg=can("agenda","v"),vAni=can("aniversarios","v"),vMur=can("mural","v");
     var pend=vCap?leadsPendentes():[];
     /* retornos: próxima ação das oportunidades em aberto e follow-ups de clientes, até hoje */
@@ -1292,22 +1303,22 @@ window.APP=(function(){
     /* blocos */
     var esq=[],dir=[];
     if(vCap){var top=pend.slice().sort(function(a,b){return String(a.created_at).localeCompare(String(b.created_at));})[0],mt=top?(Date.now()-new Date(top.created_at))/60000:0;
-      esq.push('<section class="card" aria-labelledby="filaT"><div class="card-h"><h2 id="filaT">Aguardando 1º contato</h2><span class="pill '+(pend.length?"warn":"ok")+' num">'+(pend.length?pend.length+(pend.length===1?" lead":" leads"):"Fila em dia")+'</span></div>'+
+      esq.push('<section class="card" aria-labelledby="filaT"><div class="card-h"><h2 id="filaT">Aguardando 1º contato</h2><span class="pill '+(pend.length?"warn":"ok")+' num">'+(pend.length?pend.length+(pend.length===1?" lead":" leads"):(haLeads()?"Fila em dia":"Pronta"))+'</span></div>'+
         '<p class="card-s">Ao marcar “Já falei”, o lead sai da fila e segue no funil.</p>'+
         (mt>15?'<p class="al">'+ic("alert")+'<span><b>'+esc(top.nome)+'</b> espera há '+espera(top.created_at)+'. Comece por esse contato.</span></p>':'')+
         '<div class="card-b fq">'+filaMeuDia(pend.slice(0,5))+'</div>'+(pend.length>5?mdLink("a_captacao","leads","Ver todos os "+pend.length+" leads"):"")+'</section>');}
-    if(vVen||vCli)esq.push(mdCard("retT","Retornos de hoje",'<span class="pill '+(ret.length?"warn":"ok")+' num">'+(ret.length?ret.length+(ret.length===1?" retorno":" retornos"):"Em dia")+'</span>',
+    if(vVen||vCli)esq.push(mdCard("retT","Retornos de hoje",'<span class="pill '+(ret.length?"warn":"ok")+' num">'+(ret.length?ret.length+(ret.length===1?" retorno":" retornos"):((S.clientes.length||S.vendas.length)?"Em dia":"Pronta"))+'</span>',
       ret.length?'<ul class="card-b">'+ret.slice(0,6).map(function(r){var at=r.d<hj;return mdLi(at?"alert":"clock",r.t,r.s+' · '+(at?'agendado para '+dBR(r.d):'hoje'),r.b,at);}).join("")+'</ul>'
-        :mdVazio("Retornos em dia","As próximas ações agendadas aparecem aqui no dia combinado."),
+        :mdVazio((S.clientes.length||S.vendas.length)?"Retornos em dia":"Pauta pronta","As próximas ações agendadas aparecem aqui no dia combinado."),
       ret.length>6?mdLink("a_comercial",vVen?"funil":"clientes","Ver todos os "+ret.length+" retornos"):""));
     if(vAg)dir.push(mdCard("agT","Agenda de hoje",'<button type="button" class="btn lk" onclick="APP.abrir(\'a_equipe\',\'agenda\')">Abrir a Agenda'+ic("arrow-right")+'</button>',
       (evs.length?'<ul class="card-b">'+evs.map(function(e){return '<li class="li"><span class="li-h">'+(e.hora?String(e.hora).slice(0,5):"—")+'</span><div class="li-t"><b>'+esc(e.titulo||"Atividade")+'</b><span>'+esc([TIPO_LAB[e.tipo]||e.tipo,e.cliente_id?clienteNome(e.cliente_id):""].filter(Boolean).join(" · ")||"Atividade do dia")+'</span></div></li>';}).join("")+'</ul>'
         :mdVazio("Agenda livre hoje","Use a Agenda para planejar as atividades do dia."))+
       (tAb?'<p class="card-s">'+tAb+(tAb===1?" tarefa aberta":" tarefas abertas")+' no quadro de tarefas.</p>':"")));
-    if(vCon)dir.push(mdCard("atrT","Parcelas em atraso",'<span class="pill '+(atr.length?"danger":"ok")+' num">'+(atr.length?BRL(atrTot):"Em dia")+'</span>',
+    if(vCon)dir.push(mdCard("atrT","Parcelas em atraso",'<span class="pill '+(atr.length?"danger":"ok")+' num">'+(atr.length?BRL(atrTot):(haParcelas()?"Em dia":"A iniciar"))+'</span>',
       atr.length?'<p class="card-s">'+atr.length+(atr.length===1?" parcela":" parcelas")+' em '+cons.length+(cons.length===1?" contrato":" contratos")+'.</p><ul class="card-b">'+cons.slice(0,4).map(function(o){var p=o.p,d=diasAtras(p.vencimento);
           return mdLi("alert",'Parcela '+esc(p.numero||"")+' · vencida há '+d+(d===1?" dia":" dias"),esc(conNome(p.contrato_id))+' · '+(o.n>1?o.n+" parcelas · ":"")+BRL(o.v),'<button type="button" class="btn ghost sm" onclick="APP.irContrato(\''+p.contrato_id+'\')">Ver contrato</button>',1);}).join("")+'</ul>'
-        :mdVazio("Carteira em dia","Todas as parcelas vencidas estão pagas."),
+        :(haParcelas()?mdVazio("Carteira em dia","Todas as parcelas vencidas estão pagas."):mdVazio("Carteira pronta","As parcelas aparecem aqui assim que o primeiro contrato ganhar o cronograma.")),
       cons.length>4?mdLink("a_comercial","contratos","Ver os "+cons.length+" contratos"):""));
     if(vAni)dir.push(mdCard("aniT","Aniversariantes de hoje",anis.length?'<span class="pill gold num">'+anis.length+'</span>':"",
       anis.length?'<ul class="card-b">'+anis.map(function(c){return mdLi("cake",esc(c.nome),esc(c.telefone||c.cidade||"Cliente"),"");}).join("")+'</ul>'
@@ -1489,20 +1500,33 @@ window.APP=(function(){
   }
 
   /* ================= MINI-GRÁFICOS (SVG puro — sem libs, CSP-safe) ================= */
-  function fmtK(n){n=Number(n)||0;var a=Math.abs(n);if(a>=1e6)return (n/1e6).toFixed(a%1e6?1:0)+"M";if(a>=1e3)return Math.round(n/1e3)+"k";return String(Math.round(n));}
+  function fmtK(n){n=Number(n)||0;var a=Math.abs(n);if(a>=1e6)return (n/1e6).toFixed(a%1e6?1:0)+"M";if(a>=1e3)return (a<1e4&&a%1e3?(n/1e3).toFixed(1):Math.round(n/1e3))+"k";return String(Math.round(n));}  /* 3.500 → 3.5k (abaixo de 10 mil, uma casa) */
   var _MES3=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
   function mesLabel(ym){var p=String(ym).split("-");return (_MES3[Number(p[1])-1]||"")+"/"+String(p[0]).slice(2);}
-  function ultimosMeses(n){var out=[],d=new Date();for(var i=n-1;i>=0;i--){var x=new Date(d.getFullYear(),d.getMonth()-i,1);out.push(x.getFullYear()+"-"+("0"+(x.getMonth()+1)).slice(-2));}return out;}
+  function ultimosMeses(n){var out=[],d=dHoje();for(var i=n-1;i>=0;i--){var x=new Date(d.getFullYear(),d.getMonth()-i,1);out.push(x.getFullYear()+"-"+("0"+(x.getMonth()+1)).slice(-2));}return out;}
   /* no celular o desenho usa largura menor para que os rótulos não encolham abaixo de 12 px */
   function chW(){return (window.innerWidth||1024)<=600?320:520;}
   function chF(){return chW()<520?13:12;}
+  /* topo do eixo Y: 0 = série sem valores; senão o topo sobe até a linha do meio (topo/2) e o topo caírem em valores
+     que o fmtK escreve exatos (inteiro abaixo de mil, milhar inteiro, décimo de milhão): cada rótulo = valor real da linha.
+     Ex.: 1→2 (0/1/2), 3→4 (0/2/4), 5→6 (0/3/6), 7→8 (0/4/8), 21→30 (0/15/30), 1.500→2.000 (0/1k/2k), 3.500→4.000 (0/2k/4k). */
+  function chMax(vals){var m=Math.max.apply(null,vals.concat([0]));if(!(m>0))return 0;
+    var ex=function(v){return v<1e3?v%1===0:(v<1e6?v%1e3===0:v%1e5===0);};
+    var h=m/2,p=Math.pow(10,Math.floor(Math.log(h)/Math.LN10)),st=Math.max(1,p/2),q=Math.ceil(h/st-1e-9)*st;
+    while(!ex(q)||!ex(2*q))q+=st;
+    return 2*q;}
+  /* linhas de grade com rótulos; série sem valores mostra só a linha do 0 e a frase de primeiro uso */
+  function chGrade(W,padL,padR,padT,ih,max,dx){var g="";for(var k=0;k<=2;k++){if(!max&&k)break;var gy=padT+ih-(k/2)*ih;
+      g+='<line x1="'+padL+'" y1="'+gy+'" x2="'+(W-padR)+'" y2="'+gy+'" stroke="var(--border)" stroke-width="1"/>'+((max>0||k===0)?'<text x="'+(padL-dx)+'" y="'+(gy+4)+'" text-anchor="end" font-size="'+chF()+'" fill="var(--muted)">'+fmtK(max*k/2)+'</text>':"");}
+    if(!max)g+='<text class="ch-vazio" x="'+((padL+W-padR)/2).toFixed(1)+'" y="'+(padT+ih/2+4).toFixed(1)+'" text-anchor="middle" font-size="'+chF()+'" fill="var(--muted)">Aparece com o primeiro registro</text>';
+    return g;}
   function chartArea(labels,vals){
     var W=chW(),H=176,padL=42,padR=12,padT=14,padB=28,iw=W-padL-padR,ih=H-padT-padB;
-    var max=Math.max.apply(null,vals.concat([1])),n=vals.length;
-    var x=function(i){return padL+(n<=1?iw/2:i*iw/(n-1));},y=function(v){return padT+ih-(v/max)*ih;};
+    var max=chMax(vals),n=vals.length;
+    var x=function(i){return padL+(n<=1?iw/2:i*iw/(n-1));},y=function(v){return padT+ih-(v/(max||1))*ih;};
     var pts=vals.map(function(v,i){return x(i).toFixed(1)+","+y(v).toFixed(1);});
     var area="M"+x(0).toFixed(1)+","+(padT+ih)+" L"+pts.join(" L")+" L"+x(n-1).toFixed(1)+","+(padT+ih)+" Z";
-    var grid="";for(var g=0;g<=2;g++){var gy=padT+ih-(g/2)*ih;grid+='<line x1="'+padL+'" y1="'+gy+'" x2="'+(W-padR)+'" y2="'+gy+'" stroke="var(--border)" stroke-width="1"/><text x="'+(padL-6)+'" y="'+(gy+4)+'" text-anchor="end" font-size="'+chF()+'" fill="var(--muted)">'+fmtK(max*g/2)+'</text>';}
+    var grid=chGrade(W,padL,padR,padT,ih,max,6);
     var dots=vals.map(function(v,i){return '<circle cx="'+x(i).toFixed(1)+'" cy="'+y(v).toFixed(1)+'" r="3" fill="var(--blue-l)"/>';}).join("");
     var xl=labels.map(function(l,i){return '<text x="'+x(i).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-size="'+chF()+'" fill="var(--muted)">'+esc(l)+'</text>';}).join("");
     return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Evolução de crédito vendido">'+
@@ -1516,7 +1540,7 @@ window.APP=(function(){
       return '<text x="0" y="'+(yy+19)+'" font-size="'+chF()+'" fill="var(--muted)">'+esc(it.lab)+'</text>'+
         '<rect x="'+barX+'" y="'+(yy+6)+'" width="'+barW+'" height="17" rx="4" fill="var(--border2)"/>'+
         '<rect x="'+barX+'" y="'+(yy+6)+'" width="'+w.toFixed(1)+'" height="17" rx="4" fill="var(--blue)"/>'+
-        '<text x="'+(barX+barW+7)+'" y="'+(yy+19)+'" font-size="'+chF()+'" fill="var(--text)">'+it.count+' · '+fmtK(it.val)+'</text>';
+        '<text x="'+(barX+barW+7)+'" y="'+(yy+19)+'" font-size="'+chF()+'" fill="var(--text)">'+it.count+' · '+(it.val?fmtK(it.val):'—')+'</text>';
     }).join("");
     return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Funil por estágio">'+rows+'</svg>';
   }
@@ -1530,13 +1554,13 @@ window.APP=(function(){
   }
   function chartBars2(labels,a,b,largo){   /* largo: cartão de largura inteira no computador (mantém o texto no tamanho normal) */
     var W=(largo&&(window.innerWidth||1024)>900)?1080:chW(),H=176,padL=40,padR=10,padT=14,padB=28,iw=W-padL-padR,ih=H-padT-padB;
-    var max=Math.max.apply(null,a.concat(b).concat([1])),n=labels.length,gw=iw/n,bw=Math.min(W>600?26:15,gw/3.2);
-    var y=function(v){return padT+ih-(v/max)*ih;},bars="";
+    var max=chMax(a.concat(b)),n=labels.length,gw=iw/n,bw=Math.min(W>600?26:15,gw/3.2);
+    var y=function(v){return padT+ih-(v/(max||1))*ih;},bars="";
     for(var i=0;i<n;i++){var gx=padL+i*gw+gw/2;
       bars+='<rect x="'+(gx-bw-2).toFixed(1)+'" y="'+y(a[i]).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(padT+ih-y(a[i])).toFixed(1)+'" rx="3" fill="var(--blue)"/>';
       bars+='<rect x="'+(gx+2).toFixed(1)+'" y="'+y(b[i]).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(padT+ih-y(b[i])).toFixed(1)+'" rx="3" fill="var(--neutral)"/>';
       bars+='<text x="'+gx.toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-size="'+chF()+'" fill="var(--muted)">'+esc(labels[i])+'</text>';}
-    var grid="";for(var g=0;g<=2;g++){var gy=padT+ih-(g/2)*ih;grid+='<line x1="'+padL+'" y1="'+gy+'" x2="'+(W-padR)+'" y2="'+gy+'" stroke="var(--border)"/><text x="'+(padL-5)+'" y="'+(gy+4)+'" text-anchor="end" font-size="'+chF()+'" fill="var(--muted)">'+fmtK(max*g/2)+'</text>';}
+    var grid=chGrade(W,padL,padR,padT,ih,max,5);
     return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Receita versus despesa">'+grid+bars+'</svg>';
   }
 
@@ -1575,7 +1599,7 @@ window.APP=(function(){
     var recSerie=m6.map(function(ym){var com=S.vendas.filter(function(x){return x.etapa==="fechado"&&mes(x.data_fechamento)===ym;}).reduce(function(s,x){return s+(+x.comissao||0);},0);var rl=S.lancamentos.filter(function(l){return l.tipo==="receita"&&mes(l.data)===ym;}).reduce(function(s,l){return s+(+l.valor||0);},0);return com+rl;});
     var despSerie=m6.map(function(ym){return S.lancamentos.filter(function(l){return l.tipo==="despesa"&&mes(l.data)===ym;}).reduce(function(s,l){return s+(+l.valor||0);},0);});
     var temParcelas=(S.parcelas||[]).length>0;
-    view.innerHTML=topbar("Painel","Visão de decisão — "+new Date().toLocaleDateString("pt-BR",{month:"long",year:"numeric"})+".","")+
+    view.innerHTML=topbar("Painel","Visão de decisão — "+dataTxtSP(null,{month:"long",year:"numeric"})+".","")+
       onboard+
       '<div class="kpis">'+
         kpi("Crédito vendido (mês)",BRL(creditoMes),fechadasMes.length+" negócio(s) fechado(s)","accent")+
@@ -1585,7 +1609,7 @@ window.APP=(function(){
       '</div>'+
       '<div class="charts">'+
         '<div class="chartcard"><h2>Crédito vendido</h2><div class="csub">Evolução dos últimos 6 meses.</div>'+chartArea(mLabels,credSerie)+'</div>'+
-        '<div class="chartcard"><h2>Funil por estágio</h2><div class="csub">Oportunidades em cada fase.</div>'+chartFunnel(funnelItems)+'</div>'+
+        '<div class="chartcard"><h2>Funil por estágio</h2><div class="csub">Oportunidades em cada fase: quantidade · crédito em R$.</div>'+(funnelItems.some(function(i){return i.count;})?chartFunnel(funnelItems):'<div class="empty">As oportunidades do <b>Funil de vendas</b> aparecem aqui, separadas por fase.</div>')+'</div>'+
         '<div class="chartcard"><h2>Parcelas da carteira</h2><div class="csub">Em dia, a vencer e em atraso.</div>'+
           (temParcelas?'<div class="donutrow">'+chartDonut([{lab:"parcelas",val:pPagas,color:"var(--ok)"},{lab:"a vencer",val:pFuturas,color:"var(--blue)"},{lab:"atraso",val:pAtraso,color:"var(--rose)"}],"parcelas",n0(pPagas+pFuturas+pAtraso))+
             '<div class="leg" style="flex-direction:column;gap:9px;margin-top:0">'+
@@ -1603,7 +1627,7 @@ window.APP=(function(){
           :'<div class="empty">Defina a meta mensal em <b>Administração · Empresa</b>.</div>')+'</div>'+
         '<div class="card"><h2>Contratos por status</h2><div class="csub">Carteira sob gestão.</div>'+statusResumo()+'</div>'+
       '</div><div>'+
-        '<div class="card"><h2>Precisa de atenção</h2><div class="csub">O que decidir agora.</div>'+(alertas||'<div class="empty">Tudo em ordem por aqui.</div>')+'</div>'+
+        '<div class="card"><h2>Precisa de atenção</h2><div class="csub">O que decidir agora.</div>'+(alertas||((S.clientes.length||S.vendas.length||S.contratos.length)?'<div class="empty">Tudo em ordem por aqui.</div>':'<div class="empty">Os pontos de decisão aparecem aqui conforme a operação ganha movimento.</div>'))+'</div>'+
         '<div class="card dest"><h2>Contemplações</h2><div class="csub">Momentos de conquista dos clientes.</div><div class="big num">'+contemplados.length+'</div><div style="color:var(--gold-ink);font-size:.84rem">cliente(s) contemplado(s) — envie o aviso pelo link do cliente.</div></div>'+
       '</div></div>';
   }
@@ -1735,7 +1759,7 @@ window.APP=(function(){
         selSort+
         '<span class="pill">'+lista.length+' cliente(s)</span></div>'+
       '<table><thead><tr><th>Cliente</th><th>Status</th><th>Saúde</th><th>Carteira</th><th>Próxima ação</th><th>Consultor</th><th>Ações</th></tr></thead><tbody id="cliMaisL">'+
-      (lista.length?lista.slice(0,nVis).map(linhaCli).join(""):'<tr><td colspan="7" class="empty">Os clientes deste filtro aparecem aqui. Ajuste a busca ou clique em <b>Novo cliente</b>.</td></tr>')+'</tbody></table>'+rodapeMais(nVis,lista.length,"maisCli","cliMais")+'</div>';
+      (lista.length?lista.slice(0,nVis).map(linhaCli).join(""):(S.clientes.length?'<tr><td colspan="7" class="empty">Os clientes deste filtro aparecem aqui. Ajuste a busca ou clique em <b>Novo cliente</b>.</td></tr>':'<tr><td colspan="7" class="empty">Os clientes cadastrados aparecem aqui. Comece em <b>Novo cliente</b>.</td></tr>'))+'</tbody></table>'+rodapeMais(nVis,lista.length,"maisCli","cliMais")+'</div>';
     S._cliLista=lista;
   }
   function linhaCli(c){
@@ -1962,7 +1986,7 @@ window.APP=(function(){
         kpi("Pipeline aberto",BRL(pipeVal),abertos.length+" oportunidade(s)","")+
         kpi("Previsão ponderada",BRL(ponderado),"por probabilidade","accent")+
         kpi("Fechado no mês",BRL(credMes),fechMes.length+" fechado(s) · com. "+BRL(comMes),"")+
-        kpi("Taxa de conversão",conv+"%","ganhos vs. perdidos","")+
+        kpi("Taxa de conversão",(fechTot+perdTot)>0?conv+"%":"—",(fechTot+perdTot)>0?"ganhos vs. perdidos":"calculada a partir do 1º ganho ou perda","")+
       '</div>'+
       '<div class="tools"><select onchange="APP.vcons(this.value)">'+optCons+'</select><input id="vq" placeholder="Buscar oportunidade / cliente / consultor..." value="'+esc(S._qv||"")+'" oninput="APP.qv(this.value)"></div>'+
       '<div class="pipe" id="vpipe"></div>';
@@ -2024,13 +2048,16 @@ window.APP=(function(){
     if(!x.cliente_id){toast("Vincule um cliente à venda antes de gerar o contrato.","warn");formVenda(vid);return;}
     formContrato(null,{cliente_id:x.cliente_id,valor_credito:x.valor_credito,bem:(x.titulo||"").replace(/^Cons[óo]rcio\s*/i,"")});
   }
+  /* modal que depende de cliente, com a base ainda sem clientes: aviso com atalho para o cadastro */
+  function avisoSemCliente(o){return S.clientes.length?'':'<div class="alrt warn" style="margin-bottom:14px"><span class="chip">'+ic("user-plus")+'</span><div><b>Cadastre o cliente primeiro</b><br><span>'+o+'</span>'+
+    '<div style="margin-top:8px"><button type="button" class="btn" onclick="APP.closeModal();APP.formCliente()">'+ic("plus")+'Cadastrar cliente</button></div></div></div>';}
   function formVenda(id,prefill){
     var x=id?S.vendas.find(function(v){return v.id===id;}):Object.assign({etapa:"lead"},prefill||{});
     var optC=S.clientes.map(function(c){return '<option value="'+c.id+'"'+(c.id===x.cliente_id?" selected":"")+'>'+esc(c.nome)+'</option>';}).join("");
     var optM=S.members.map(function(m){return '<option value="'+m.id+'"'+(m.id===x.consultor_id?" selected":"")+'>'+esc(m.nome||"—")+'</option>';}).join("");
     var optE=ETAPAS.map(function(e){return '<option value="'+e[0]+'"'+(e[0]===x.etapa?" selected":"")+'>'+e[1]+'</option>';}).join("");
     modal((id?"Editar oportunidade":"Nova oportunidade"),
-      '<div class="field"><label>Título</label><input id="v_tit" value="'+esc(x.titulo||"")+'" placeholder="Ex.: Consórcio imóvel 200k"></div>'+
+      avisoSemCliente("A oportunidade fica ligada a um cliente da base.")+'<div class="field"><label>Título</label><input id="v_tit" value="'+esc(x.titulo||"")+'" placeholder="Ex.: Consórcio imóvel 200k"></div>'+
       '<div class="fgrid"><div class="field"><label>Cliente</label><select id="v_cli"><option value="">—</option>'+optC+'</select></div><div class="field"><label>Consultor</label><select id="v_cons"><option value="">—</option>'+optM+'</select></div></div>'+
       '<div class="fgrid"><div class="field"><label>Etapa</label><select id="v_etapa">'+optE+'</select></div><div class="field"><label>Valor do crédito (R$)</label><input id="v_val" type="number" step="0.01" value="'+(x.valor_credito||"")+'"></div></div>'+
       '<div class="fgrid"><div class="field"><label>Comissão (R$)</label><input id="v_com" type="number" step="0.01" value="'+(x.comissao||"")+'"></div><div class="field"><label>Probabilidade (%)</label><input id="v_prob" type="number" min="0" max="100" value="'+(x.probabilidade!=null?x.probabilidade:probPad(x.etapa))+'"></div></div>'+
@@ -2059,7 +2086,7 @@ window.APP=(function(){
     return Math.round(V*i/(1-Math.pow(1+i,-nn))*100)/100;
   }
   /* ---- cronograma / parcelas ---- */
-  function addMeses(iso,m){var d=new Date((String(iso||today()).slice(0,10))+"T00:00:00");d.setMonth(d.getMonth()+m);return d.toISOString().slice(0,10);}
+  function addMeses(iso,m){var d=new Date((String(iso||today()).slice(0,10))+"T00:00:00");d.setMonth(d.getMonth()+m);return isoLocal(d);}
   function parcelasDe(id){return (S.parcelas||[]).filter(function(p){return p.contrato_id===id;}).sort(function(a,b){return a.numero-b.numero;});}
   function paga(p){return p.quitado||p.status==="pago";}
   function resumoContrato(c){
@@ -2108,7 +2135,7 @@ window.APP=(function(){
         kpi("Contratos ativos",n0(ativos.length),S.contratos.length+" no total","accent")+
         kpi("Crédito sob gestão",BRL(credito),"carteira ativa","")+
         kpi("Contemplados",n0(contemp),"conquistas dos clientes","")+
-        kpi("Parcelas em atraso",n0(atraso),atraso?"exigem cobrança":"tudo em dia","")+
+        kpi("Parcelas em atraso",n0(atraso),atraso?"exigem cobrança":(haParcelas()?"tudo em dia":"a partir do 1º cronograma"),"")+
       '</div>'+
       '<div class="card"><div class="tools">'+
         '<input placeholder="Buscar cliente, administradora, bem..." value="'+esc(S._qcon||"")+'" oninput="APP.qcon(this.value)">'+
@@ -2120,12 +2147,12 @@ window.APP=(function(){
       (lista.length?lista.map(function(c){
         var badge=c.contemplado?'<span class="badge b-ok">Contemplado</span>':c.status==="quitado"?'<span class="badge b-vio">Quitado</span>':c.status==="cancelado"?'<span class="badge b-rose">Cancelado</span>':'<span class="badge b-blue">Em andamento</span>';
         var r=resumoContrato(c), pct=r.total?Math.round(r.pagas/r.total*100):0;
-        var prog='<div style="min-width:120px"><div class="bar" style="height:7px"><i style="width:'+pct+'%"></i></div><div style="font-size:.75rem;color:var(--muted2);margin-top:3px">'+r.pagas+"/"+r.total+' pagas'+(r.atraso?(' · <span class="v-neg">'+r.atraso+' em atraso</span>'):"")+'</div></div>';
+        var prog='<div style="min-width:120px"><div class="bar" style="height:7px"><i style="width:'+pct+'%"></i></div><div style="font-size:.75rem;color:var(--muted2);margin-top:3px">'+(r.total?r.pagas+"/"+r.total+' pagas':'cronograma a gerar')+(r.atraso?(' · <span class="v-neg">'+r.atraso+' em atraso</span>'):"")+'</div></div>';
         return '<tr class="clk" onclick="APP.abrirContrato(\''+c.id+'\')"><td><div class="person"><div class="avatar-s">'+ini(clienteNome(c.cliente_id))+'</div><div><b>'+esc(clienteNome(c.cliente_id))+'</b><span>'+esc((c.bem||"")+(c.grupo?(" · G"+c.grupo):""))+'</span></div></div></td>'+
           '<td><span class="badge '+(c.tipo==="consorcio"?"b-blue":"b-warn")+'">'+(c.tipo==="consorcio"?"Consórcio":"Financ.")+'</span></td><td>'+esc(c.administradora||"—")+'</td>'+
           '<td class="num">'+BRL(c.valor_credito)+'</td><td>'+prog+'</td><td>'+badge+'</td>'+
           '<td onclick="event.stopPropagation()"><button class="act" title="Abrir contrato" aria-label="Abrir o contrato de '+esc(clienteNome(c.cliente_id))+'" onclick="APP.abrirContrato(\''+c.id+'\')">'+ic("arrow-right")+'</button></td></tr>';
-      }).join(""):'<tr><td colspan="7" class="empty">Os contratos deste filtro aparecem aqui. Ajuste a busca ou clique em <b>Novo contrato</b>.</td></tr>')+'</tbody></table></div>';
+      }).join(""):(S.contratos.length?'<tr><td colspan="7" class="empty">Os contratos deste filtro aparecem aqui. Ajuste a busca ou clique em <b>Novo contrato</b>.</td></tr>':'<tr><td colspan="7" class="empty">Os contratos cadastrados aparecem aqui. Comece em <b>Novo contrato</b>, depois do cadastro do cliente.</td></tr>'))+'</tbody></table></div>';
   }
   function qcon(x){S._qcon=x;renderContratos();}
   function conFiltro(campo,val){if(campo==="tipo")S._conTipo=val;else if(campo==="status")S._conStatus=val;else if(campo==="adm")S._conAdm=val;renderContratos();}
@@ -2173,11 +2200,11 @@ window.APP=(function(){
     var kpis='<div class="kpis">'+
       kpi("Crédito",BRL(c.valor_credito),(c.tipo==="consorcio"?"carta de crédito":"valor financiado"),"accent")+
       kpi("Parcela",BRL(parcela),(c.tipo==="consorcio"?"mensal (s/ juros)":"mensal ("+(c.sistema||"PRICE")+")"),"")+
-      kpi("Pago",BRL(r.pago),r.pagas+"/"+r.total+" parcelas ("+pct+"%)","")+
+      kpi("Pago",BRL(r.pago),r.total?(r.pagas+"/"+r.total+" parcelas ("+pct+"%)"):"cronograma a gerar","")+
       kpi("Saldo a pagar",BRL(r.saldo),(r.atraso?(r.atraso+" em atraso"):"em dia"),r.atraso?"":"")+
     '</div>'+
-      '<div class="card" style="padding:12px 14px"><div style="display:flex;align-items:center;gap:12px"><div class="bar" style="flex:1;height:10px"><i style="width:'+pct+'%"></i></div><b class="num v-head">'+pct+'%</b></div>'+
-        '<div style="color:var(--muted2);font-size:.76rem;margin-top:5px">'+r.pagas+' de '+r.total+' parcelas quitadas'+(r.prox?(' · próxima: nº '+r.prox.numero+' em '+dBR(r.prox.vencimento)):"")+'</div></div>';
+      '<div class="card" style="padding:12px 14px"><div style="display:flex;align-items:center;gap:12px"><div class="bar" style="flex:1;height:10px"><i style="width:'+pct+'%"></i></div><b class="num v-head">'+(r.total?pct+'%':'—')+'</b></div>'+
+        '<div style="color:var(--muted2);font-size:.76rem;margin-top:5px">'+(r.total?r.pagas+' de '+r.total+' parcelas quitadas':'As parcelas aparecem aqui ao gerar o cronograma')+(r.prox?(' · próxima: nº '+r.prox.numero+' em '+dBR(r.prox.vencimento)):"")+'</div></div>';
     var contempCard=contemplado?
       ('<div class="card ok-dest"><h2>Contemplado</h2><div class="csub">'+(c.data_contemplacao?("Contemplação em "+dBR(c.data_contemplacao)):"Momento de conquista do cliente")+'.</div>'+
         '<div style="color:var(--muted);font-size:.84rem;margin-bottom:10px">Envie o link de acompanhamento — o cliente recebe o aviso de contemplação com uma mensagem de apoio e segurança.</div>'+
@@ -2203,7 +2230,7 @@ window.APP=(function(){
         :('<div class="empty">Anexe aqui o contrato assinado.<div style="margin-top:8px"><button class="btn sm" onclick="APP.uploadAssinado(\''+id+'\')">'+ic("clip")+'Anexar assinado</button></div></div>'))+
       '</div>';
     document.getElementById("view").innerHTML=
-      '<div class="topbar"><div>'+voltaBtn("con")+'<h2 style="margin-top:12px">'+esc(cli)+'</h2><p>Contrato 360 · '+esc(c.administradora||(c.tipo==="consorcio"?"Consórcio":"Financiamento"))+'.</p></div>'+
+      '<div class="topbar"><div>'+voltaBtn("con")+'<h2 style="margin-top:12px">'+esc(cli)+'</h2><p>Visão completa do contrato · '+esc([c.administradora||(c.tipo==="consorcio"?"Consórcio":"Financiamento"),c.grupo?"grupo "+c.grupo:"",c.cota?"cota "+c.cota:""].filter(Boolean).join(" · "))+'.</p></div>'+
         '<button class="act del" title="Excluir contrato" aria-label="Excluir contrato" onclick="APP.delContrato(\''+id+'\')">'+ic("trash")+'</button></div>'+
       head+kpis+
       '<div class="grid2"><div>'+cardCron+'</div><div>'+contempCard+cardAssinado+'</div></div>';
@@ -2233,7 +2260,7 @@ window.APP=(function(){
       '.foot{margin-top:30px;border-top:1px solid #ccc;padding-top:8px;font-size:10px;color:#999;display:flex;justify-content:space-between}'+
       '@media print{body{padding:6px 0}}</style></head><body>'+
       '<div class="hd"><div><h1>'+esc(empresa)+'</h1><div class="sub">Contrato de '+tipoTxt+(c.administradora?' · '+esc(c.administradora):'')+'</div></div>'+
-        '<div style="text-align:right;font-size:11px;color:#777">Emitido em '+new Date().toLocaleDateString("pt-BR")+'<br><span class="badge">'+esc(statusTxt)+'</span></div></div>'+
+        '<div style="text-align:right;font-size:11px;color:#777">Emitido em '+dataTxtSP()+'<br><span class="badge">'+esc(statusTxt)+'</span></div></div>'+
       '<div class="sec">Consorciado</div><table class="info">'+row("Nome",cli)+row("Bem / objetivo",c.bem||"—")+'</table>'+
       '<div class="sec">Dados do contrato</div><table class="info">'+
         row("Tipo",tipoTxt)+row("Administradora / Banco",c.administradora||"—")+row("Grupo / Cota",grupoCota)+
@@ -2343,7 +2370,7 @@ window.APP=(function(){
     var c=id?S.contratos.find(function(x){return x.id===id;}):Object.assign({tipo:"consorcio",indice_reajuste:"INCC",sistema:"SAC",status:"andamento"},prefill||{});
     var optC=S.clientes.map(function(x){return '<option value="'+x.id+'"'+(x.id===c.cliente_id?" selected":"")+'>'+esc(x.nome)+'</option>';}).join("");
     modal((id?"Editar contrato":"Novo contrato"),
-      '<div class="fgrid"><div class="field"><label>Cliente *</label><select id="k_cli"><option value="">—</option>'+optC+'</select></div>'+
+      avisoSemCliente("O contrato fica ligado a um cliente da base.")+'<div class="fgrid"><div class="field"><label>Cliente *</label><select id="k_cli"><option value="">—</option>'+optC+'</select></div>'+
       '<div class="field"><label>Tipo</label><select id="k_tipo"><option value="consorcio"'+(c.tipo==="consorcio"?" selected":"")+'>Consórcio</option><option value="financiamento"'+(c.tipo==="financiamento"?" selected":"")+'>Financiamento</option></select></div></div>'+
       '<div class="fgrid"><div class="field"><label>Administradora / Banco</label><input id="k_adm" value="'+esc(c.administradora||"")+'"></div><div class="field"><label>Bem</label><input id="k_bem" value="'+esc(c.bem||"")+'" placeholder="Imóvel, Automóvel..."></div></div>'+
       '<div class="fgrid"><div class="field"><label>Grupo</label><input id="k_grupo" value="'+esc(c.grupo||"")+'"></div><div class="field"><label>Cota</label><input id="k_cota" value="'+esc(c.cota||"")+'"></div></div>'+
@@ -2431,6 +2458,9 @@ window.APP=(function(){
   function isLead(c){return !!(c&&(c.auto_cadastro||c.canal||c.status==="lead"));}
   /* lead que conta nos números (CPL, conversão, gráficos): fora os envios repetidos marcados "A revisar" */
   function isLeadValido(c){return isLead(c)&&c.lead_etapa!=="suspeito";}
+  /* primeiro uso: base ainda sem leads / sem parcelas — os textos de vazio falam do que vem, não afirmam "em dia" */
+  function haLeads(){return S.clientes.some(isLeadValido);}
+  function haParcelas(){return !!(S.parcelas||[]).length;}
   var ETAPAS_LEAD={novo:["Novo","b-warn"],contato:["Em contato","b-blue"],qualificado:["Qualificado","b-ok"],descartado:["Descartado","b-rose"],suspeito:["A revisar","b-rose"]};
   function vendasAbertasCli(id){return S.vendas.filter(function(x){return x.cliente_id===id&&x.etapa!=="fechado"&&x.etapa!=="perdido";});}
   function vendaFechadaCli(id){return S.vendas.some(function(x){return x.cliente_id===id&&x.etapa==="fechado";})||S.contratos.some(function(k){return k.cliente_id===id;});}
@@ -2470,32 +2500,34 @@ window.APP=(function(){
   /* linha clicável pelo teclado: Enter ou Espaço na própria linha fazem o mesmo que o clique; botões internos seguem os seus */
   function linhaTecla(e){if(e.target!==e.currentTarget)return;var k=e.key;if(k==="Enter"||k===" "||k==="Spacebar"){e.preventDefault();e.currentTarget.click();}}
   function capPer(){return S._capPer||30;}
-  function capIni(){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(capPer()-1));return d;}
-  function noPer(ts){return !!ts&&new Date(ts)>=capIni();}
+  function capIni(){var d=dHoje();d.setDate(d.getDate()-(capPer()-1));return d;}
+  function noPer(ts){return !!ts&&dataSP(ts)>=isoLocal(capIni());}  /* dia de Brasília do registro */
   function isoLocal(x){return x.getFullYear()+"-"+("0"+(x.getMonth()+1)).slice(-2)+"-"+("0"+x.getDate()).slice(-2);}
   function noPerData(dt){return !!dt&&String(dt).slice(0,10)>=isoLocal(capIni());}
-  function noDias(ts,n){if(!ts)return false;var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(n-1));return new Date(ts)>=d;}
+  function noDias(ts,n){if(!ts)return false;var d=dHoje();d.setDate(d.getDate()-(n-1));return dataSP(ts)>=isoLocal(d);}
   function fmtMin(m){if(m==null||isNaN(m))return "—";if(m<1)return "agora";if(m<60)return Math.round(m)+" min";if(m<1440)return (m/60).toFixed(1).replace(/\.0$/,"").replace(".",",")+" h";var d=m/1440;return (d>=10?String(Math.round(d)):d.toFixed(1).replace(/\.0$/,"").replace(".",","))+(d<1.05?" dia":" dias");}
   function espera(ts){return fmtMin((Date.now()-new Date(ts))/60000);}
-  function dtHora(ts){if(!ts)return "—";var x=new Date(ts);return ("0"+x.getDate()).slice(-2)+"/"+("0"+(x.getMonth()+1)).slice(-2)+" "+("0"+x.getHours()).slice(-2)+":"+("0"+x.getMinutes()).slice(-2);}
+  function dtHora(ts){if(!ts)return "—";var x=new Date(ts);if(isNaN(x.getTime()))return "—";
+    try{var p={};new Intl.DateTimeFormat("en-GB",{timeZone:"America/Sao_Paulo",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(x).forEach(function(k){p[k.type]=k.value;});return p.day+"/"+p.month+" "+p.hour+":"+p.minute;}
+    catch(_){return ("0"+x.getDate()).slice(-2)+"/"+("0"+(x.getMonth()+1)).slice(-2)+" "+("0"+x.getHours()).slice(-2)+":"+("0"+x.getMinutes()).slice(-2);}}
   function refHost(r){try{return r?new URL(r).host:"";}catch(_){return "";}}
   function slugify(s){return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60);}
   function chartDaily(dias,vals,aria){
     var W=chW(),H=176,padL=34,padR=10,padT=14,padB=28,iw=W-padL-padR,ih=H-padT-padB,n=vals.length||1;
-    var max=Math.max.apply(null,vals.concat([1])),bw=Math.max(3,iw/n*0.62),y=function(v){return padT+ih-(v/max)*ih;};
+    var max=chMax(vals),bw=Math.max(3,iw/n*0.62),y=function(v){return padT+ih-(v/(max||1))*ih;};
     var step=Math.ceil(n/(W<520?5:8)),bars="",xl="",grid="";
     for(var i=0;i<vals.length;i++){var cx=padL+(i+.5)*iw/n;
       bars+='<rect x="'+(cx-bw/2).toFixed(1)+'" y="'+y(vals[i]).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(padT+ih-y(vals[i])).toFixed(1)+'" rx="2" fill="var(--blue)"><title>'+esc(dias[i])+': '+vals[i]+'</title></rect>';
       if(i%step===0||(i===vals.length-1&&(vals.length-1)%step>=Math.ceil(step/2)))xl+='<text x="'+cx.toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-size="'+chF()+'" fill="var(--muted)">'+esc(dias[i])+'</text>';}
-    for(var g=0;g<=2;g++){var gy=padT+ih-(g/2)*ih;grid+='<line x1="'+padL+'" y1="'+gy+'" x2="'+(W-padR)+'" y2="'+gy+'" stroke="var(--border)"/><text x="'+(padL-5)+'" y="'+(gy+4)+'" text-anchor="end" font-size="'+chF()+'" fill="var(--muted)">'+fmtK(max*g/2)+'</text>';}
+    grid=chGrade(W,padL,padR,padT,ih,max,5);
     return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(aria||"Série diária")+'">'+grid+bars+xl+'</svg>';
   }
   function chartHBars(items,base){ /* items: {lab,n,cor,fmt}; base = referência do % (padrão: soma) */
     var max=Math.max.apply(null,items.map(function(i){return i.n;}).concat([1]));
-    var tot=base||items.reduce(function(s,i){return s+i.n;},0)||1;
+    var tot=base||items.reduce(function(s,i){return s+i.n;},0);  /* 0 = base vazia: o % vira traço (taxa sem denominador) */
     var W=chW(),rowH=28,barX=W<520?104:136,H=items.length*rowH+8;
     /* o valor fica alinhado à direita dentro do gráfico; a barra cede o espaço do maior valor (cabe em 375 px) */
-    var vals=items.map(function(it){return (it.fmt||String(it.n))+' · '+Math.round(it.n/tot*100)+'%';});
+    var vals=items.map(function(it){return (it.fmt||String(it.n))+' · '+(tot?Math.round(it.n/tot*100)+'%':'—');});
     var valW=Math.ceil(Math.max.apply(null,vals.map(function(s){return s.length;}))*chF()*0.6);
     var barW=Math.max(40,W-barX-valW-10);
     return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Distribuição">'+items.map(function(it,i){var yy=4+i*rowH,w=Math.max(2,(it.n/max)*barW);
@@ -2517,9 +2549,11 @@ window.APP=(function(){
   }
   function capPorCampanha(d){
     var rows={};
-    function row(k){if(!rows[k]){var cp=(S.campanhas||[]).find(function(x){return x.id===k;});rows[k]={nome:cp?cp.nome:"Orgânico / direto",canal:cp?cp.canal:"",leads:0,inv:0,vendas:0,credito:0};}return rows[k];}
+    /* "_" = leads e vendas sem campanha (orgânico / direto); "_v" = verba lançada sem campanha (verba do canal), em linha própria:
+       o custo por lead e por venda só divide verba pelos leads da mesma campanha, nunca pelos orgânicos */
+    function row(k){if(!rows[k]){var cp=(S.campanhas||[]).find(function(x){return x.id===k;});rows[k]={nome:cp?cp.nome:(k==="_v"?"Sem campanha (verba do canal)":"Orgânico / direto"),canal:cp?cp.canal:"",leads:0,inv:0,vendas:0,credito:0};}return rows[k];}
     d.leads.forEach(function(c){row(c.campanha_id||"_").leads++;});
-    d.gastos.forEach(function(g){row(g.campanha_id||"_").inv+=(+g.valor||0);});
+    d.gastos.forEach(function(g){row(g.campanha_id||"_v").inv+=(+g.valor||0);});
     d.vendas.forEach(function(x){var c=S.clientes.find(function(k){return k.id===x.cliente_id;});var r=row((c&&c.campanha_id)||"_");r.vendas++;r.credito+=(+x.valor_credito||0);});
     return Object.keys(rows).map(function(k){return rows[k];}).sort(function(a,b){return b.leads-a.leads||b.inv-a.inv;});
   }
@@ -2529,7 +2563,7 @@ window.APP=(function(){
       linhas.map(function(r){return '<tr><td><b>'+esc(r.nome)+'</b></td><td>'+(r.canal?canalBadge(r.canal):'<span style="color:var(--muted2)">—</span>')+'</td><td class="num r">'+r.leads+'</td><td class="num r">'+(r.inv?BRL(r.inv):"—")+'</td><td class="num r">'+(r.inv&&r.leads?BRL(r.inv/r.leads):"—")+'</td><td class="num r">'+r.vendas+'</td><td class="num r">'+(r.inv&&r.vendas?BRL(r.inv/r.vendas):"—")+'</td><td class="num r">'+(r.credito?BRL(r.credito):"—")+'</td></tr>';}).join("")+'</tbody></table>';
   }
   function filaLeads(list){
-    if(!list.length)return '<div class="empty">Fila em dia: todo lead já recebeu o primeiro contato.</div>';
+    if(!list.length)return haLeads()?'<div class="empty">Fila em dia: todo lead já recebeu o primeiro contato.</div>':'<div class="empty">A fila está pronta: os leads do site e das campanhas entram aqui assim que chegarem.</div>';
     return list.map(function(c){
       var min=(Date.now()-new Date(c.created_at))/60000, cls=min>60?"b-rose":min>15?"b-warn":"b-ok";
       return '<div class="qlead"><div class="avatar-s">'+ini(c.nome)+'</div><div style="flex:1;min-width:0">'+
@@ -2555,7 +2589,7 @@ window.APP=(function(){
     var dias=[],vals=[],ini0=capIni();
     for(var i=0;i<capPer();i++){var x=new Date(ini0);x.setDate(ini0.getDate()+i);var key=isoLocal(x);
       dias.push(("0"+x.getDate()).slice(-2)+"/"+("0"+(x.getMonth()+1)).slice(-2));
-      vals.push(d.leads.filter(function(c){return isoLocal(new Date(c.created_at))===key;}).length);}
+      vals.push(d.leads.filter(function(c){return dataSP(c.created_at)===key;}).length);}
     var porCanal={};d.leads.forEach(function(c){var k=c.canal||"site";porCanal[k]=(porCanal[k]||0)+1;});
     var canItems=Object.keys(porCanal).sort(function(a,b){return porCanal[b]-porCanal[a];}).map(function(k){var ci=canalInfo(k);return {lab:ci.n,n:porCanal[k],cor:ci.c};});
     var et={novo:0,contato:0,qualificado:0,oportunidade:0,venda:0};
@@ -2565,15 +2599,15 @@ window.APP=(function(){
     return '<div class="kpis k3">'+
         kpi("Leads no período",n0(nL),"últimos "+capPer()+" dias","accent")+
         kpi("Custo por lead",d.investido&&nL?BRL(cpl):"—",d.investido?("investido "+BRL(d.investido)):"lance o investimento em anúncio","")+
-        kpi("Conversão em venda",String(conv).replace(".",",")+"%",d.convertidos+" lead(s) viraram venda","")+
+        kpi("Conversão em venda",nL?String(conv).replace(".",",")+"%":"—",nL?(d.convertidos+" lead(s) viraram venda"):"calculada a partir do 1º lead","")+
         kpi("Custo por venda",d.vendas.length&&d.investido?BRL(cpv):"—",d.vendas.length+" venda(s) originada(s)","")+
-        kpi("1ª resposta (média)",fmtMin(d.tResp),pend.length?(pend.length+" aguardando agora"):"fila em dia","")+
+        kpi("1ª resposta (média)",fmtMin(d.tResp),pend.length?(pend.length+" aguardando agora"):(nL?"fila em dia":"medida a partir do 1º lead"),"")+
         kpi("Crédito vendido",BRL(d.credito),"comissão "+BRL(d.comissao),"")+
       '</div>'+
       '<div class="charts">'+
         '<div class="chartcard"><h2>Leads por dia</h2><div class="csub">Contatos que chegaram pelo site, pelo simulador e pelas campanhas.</div>'+chartDaily(dias,vals,"Leads por dia")+'</div>'+
         '<div class="chartcard"><h2>De onde vêm os leads</h2><div class="csub">Canal de origem no período.</div>'+(canItems.length?chartHBars(canItems):'<div class="empty">Os leads do período aparecem aqui, separados por canal.</div>')+'</div>'+
-        '<div class="chartcard"><h2>Funil do lead</h2><div class="csub">Quantos avançaram em cada etapa.</div>'+chartHBars(fun,ativos||1)+'</div>'+
+        '<div class="chartcard"><h2>Funil do lead</h2><div class="csub">Quantos avançaram em cada etapa.</div>'+chartHBars(fun,ativos)+'</div>'+
         '<div class="chartcard"><h2>Aguardando 1º contato</h2><div class="csub">Quanto mais rápido o retorno, maior a chance de venda.</div>'+filaLeads(pend.slice(0,4))+
           (pend.length>4?'<button class="btn ghost sm" style="margin-top:8px" onclick="APP.capTab(\'leads\')">Ver todos ('+pend.length+')</button>':"")+'</div>'+
       '</div>'+
@@ -2597,7 +2631,7 @@ window.APP=(function(){
         '<input id="capBusca" placeholder="Buscar nome, telefone, cidade…" value="'+esc(f.q||"")+'" oninput="APP.capFiltro(\'q\',this.value)">'+
         sel("canal",canais.map(function(k){return [k,canalInfo(k).n];}),f.canal,"Todos os canais")+
         sel("etapa",[["novo","Novo"],["contato","Em contato"],["qualificado","Qualificado"],["oportunidade","Oportunidade"],["venda","Venda"],["descartado","Descartado"],["suspeito","A revisar (envio repetido)"]],f.etapa,"Todas as etapas")+
-        sel("camp",[["_","Orgânico / direto"]].concat((S.campanhas||[]).map(function(cp){return [cp.id,cp.nome];})),f.camp,"Todas as campanhas")+
+        sel("camp",[["_","Sem campanha"]].concat((S.campanhas||[]).map(function(cp){return [cp.id,cp.nome];})),f.camp,"Todas as campanhas")+
         '<span class="pill">'+todos.length+' lead(s)</span></div>'+
       '<table><thead><tr><th>Lead</th><th>Canal</th><th>Campanha</th><th>Etapa</th><th>Chegou</th><th>1ª resposta</th><th>Ações</th></tr></thead><tbody id="capMaisL">'+
       (todos.length?todos.slice(0,nVis).map(linhaLead).join("")
@@ -2682,11 +2716,14 @@ window.APP=(function(){
   function formGasto(){
     if(!canE("captacao")){toast("Lançamento de investimento liberado para quem tem Captação em Editar — fale com o gestor.","warn");return;}
     var optC=Object.keys(CANAIS).map(function(k){return '<option value="'+k+'">'+CANAIS[k].n+'</option>';}).join("");
-    var optCp='<option value="">Orgânico / direto</option>'+(S.campanhas||[]).filter(function(c){return c.status!=="encerrada";}).map(function(c){return '<option value="'+c.id+'">'+esc(c.nome)+'</option>';}).join("");
+    var cpAtivas=(S.campanhas||[]).filter(function(c){return c.status!=="encerrada";});
+    var optCp='<option value="">Sem campanha (verba do canal)</option>'+cpAtivas.map(function(c){return '<option value="'+c.id+'">'+esc(c.nome)+'</option>';}).join("");
     modal("Lançar investimento em anúncio",
       '<div class="fgrid"><div class="field"><label>Data</label><input id="g_data" type="date" value="'+today()+'"></div><div class="field"><label>Valor (R$) *</label><input id="g_val" type="number" step="0.01" min="0"></div></div>'+
       '<div class="fgrid"><div class="field"><label>Canal</label><select id="g_canal">'+optC+'</select></div><div class="field"><label>Campanha</label><select id="g_camp" onchange="APP.gastoCampChg(this.value)">'+optCp+'</select></div></div>'+
-      '<div class="field"><label>Observação</label><input id="g_obs" maxlength="120" placeholder="Ex.: fatura semanal do Meta Ads"></div>',
+      '<div class="field"><label>Observação</label><input id="g_obs" maxlength="120" placeholder="Ex.: fatura semanal do Meta Ads"></div>'+
+      (cpAtivas.length?'':'<div class="alrt"><span class="chip">'+ic("megaphone")+'</span><div><b>Ligue a verba a uma campanha</b><br><span>Com a campanha criada, o investimento entra no custo por lead e por venda dela.</span>'+
+        (canE("captacao")?'<div style="margin-top:8px"><button type="button" class="btn ghost sm" onclick="APP.closeModal();APP.formCampanha()">'+ic("plus")+'Criar campanha</button></div>':'')+'</div></div>'),
       function(){var val=Number(v("g_val"));if(!(val>0)){toast("Informe o valor.","warn");return false;}
         var obj={org_id:S.org.id,data:v("g_data")||today(),canal:v("g_canal"),campanha_id:v("g_camp")||null,valor:val,obs:v("g_obs")||null};
         salvando(true);
@@ -2830,7 +2867,7 @@ window.APP=(function(){
   function tipoPost(t){return {VIDEO:"Reels",REELS:"Reels",CAROUSEL_ALBUM:"Carrossel",IMAGE:"Foto"}[t]||t||"Post";}
   function igDadosReais(conta){
     var met=(S.social_metricas||[]).slice().sort(function(a,b){return String(a.data).localeCompare(String(b.data));});
-    var m30=met.filter(function(m){return noDias(m.data+"T12:00:00",30);});
+    var m30=met.filter(function(m){return noDias(m.data,30);});
     var soma=function(k){return m30.reduce(function(s,m){return s+(+m[k]||0);},0);};
     var base=m30.filter(function(m){return m.seguidores!=null;})[0];
     // visitas/cliques: a Meta devolve o total móvel de 30 dias; vale a linha mais recente que tiver o número
@@ -2843,7 +2880,7 @@ window.APP=(function(){
   }
   function igDadosExemplo(){
     var lab=[],alc=[],s0=4620,seg=s0;
-    for(var i=29;i>=0;i--){var x=new Date();x.setDate(x.getDate()-i);lab.push(("0"+x.getDate()).slice(-2)+"/"+("0"+(x.getMonth()+1)).slice(-2));
+    for(var i=29;i>=0;i--){var x=dHoje();x.setDate(x.getDate()-i);lab.push(("0"+x.getDate()).slice(-2)+"/"+("0"+(x.getMonth()+1)).slice(-2));
       alc.push(900+Math.round(420*Math.sin(i/3.1))+((i*37)%7)*55);seg+=4+((i*13)%9);}
     var tipos=["REELS","CAROUSEL_ALBUM","IMAGE","REELS","CAROUSEL_ALBUM","REELS","IMAGE","REELS"];
     var leg=["Como funciona a contemplação","Imóvel ou carro: qual consórcio?","Cliente contemplado 🎉","3 mitos sobre consórcio","Simule sua parcela no site","Lance embutido, explicado","Conheça a equipe Elite","Consórcio x financiamento"];
@@ -2859,7 +2896,7 @@ window.APP=(function(){
     return '<div class="igpost">'+(ok(p.permalink)?'<a href="'+esc(p.permalink)+'" target="_blank" rel="noopener" aria-label="Abrir post no Instagram">'+th+'</a>':th)+
       '<div class="mt"><span style="grid-column:1/-1;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(isTop?'<span class="ig-top" title="Destaque">'+ic("sparkles")+'<span class="sr">Destaque: </span></span>':"")+esc(p.legenda||tipoPost(p.tipo))+'</span>'+
       '<span class="ig-st">'+ic("heart")+'<span class="sr">Curtidas </span><b>'+n0(p.curtidas)+'</b></span><span class="ig-st">'+ic("message")+'<span class="sr">Comentários </span><b>'+n0(p.comentarios)+'</b></span><span class="ig-st">'+ic("eye")+'<span class="sr">Alcance </span><b>'+n0(p.alcance)+'</b></span><span class="ig-st">'+ic("bookmark")+'<span class="sr">Salvos </span><b>'+n0(p.salvos)+'</b></span>'+
-      '<span style="grid-column:1/-1;color:var(--muted2)">'+dBR(String(p.publicado_em||"").slice(0,10))+' · '+esc(tipoPost(p.tipo))+'</span></div></div>';
+      '<span style="grid-column:1/-1;color:var(--muted2)">'+dBR(p.publicado_em)+' · '+esc(tipoPost(p.tipo))+'</span></div></div>';
   }
   function renderInstagram(){
     var conta=igConta(), conectado=!!(conta&&conta.status==="conectado");
@@ -2894,7 +2931,7 @@ window.APP=(function(){
       '<div class="charts">'+
         '<div class="chartcard"><h2>Alcance por dia'+ex+'</h2><div class="csub">Últimos 30 dias.</div>'+(d.alc.length?chartDaily(d.lab,d.alc,"Alcance por dia"):'<div class="empty">O alcance diário aparece após a primeira sincronização.</div>')+'</div>'+
         '<div class="chartcard"><h2>Do Instagram para a venda</h2><div class="csub">Leads que chegaram pelo Instagram nos últimos 30 dias (dado real do CRM).</div>'+
-          chartHBars([{lab:"Leads",n:leads30.length},{lab:"Oportunidades",n:opp},{lab:"Vendas",n:vend,cor:"var(--ok)"}],leads30.length||1)+'</div>'+
+          chartHBars([{lab:"Leads",n:leads30.length},{lab:"Oportunidades",n:opp},{lab:"Vendas",n:vend,cor:"var(--ok)"}],leads30.length)+'</div>'+
       '</div>'+
       '<div class="card"><h2>Postagens recentes'+ex+'</h2><div class="csub">Desempenho de cada post. O ícone de destaque marca os três com mais interação — boas ideias para os próximos anúncios.</div>'+
         (d.posts.length?'<div class="igposts">'+d.posts.slice(0,12).map(function(p){return igPostCard(p,top.indexOf(p)>=0);}).join("")+'</div>':'<div class="empty">As postagens aparecem aqui após a primeira sincronização.</div>')+'</div>';
@@ -2912,8 +2949,8 @@ window.APP=(function(){
     });
     var rows=Object.keys(byCons).map(function(k){var b=byCons[k];return {nome:b.nome,fech:b.fech,cred:b.cred,com:b.com,pipe:b.pipe};}).sort(function(a,b){return b.cred-a.cred;});
     // comparativo mensal (últimos 6 meses) — crédito fechado
-    var meses=[]; var d=new Date();
-    for(var i=5;i>=0;i--){var dd=new Date(d.getFullYear(),d.getMonth()-i,1);meses.push(dd.toISOString().slice(0,7));}
+    var meses=[]; var d=dHoje();
+    for(var i=5;i>=0;i--){var dd=new Date(d.getFullYear(),d.getMonth()-i,1);meses.push(isoLocal(dd).slice(0,7));}
     var serie=meses.map(function(m){return S.vendas.filter(function(x){return x.etapa==="fechado"&&mes(x.data_fechamento)===m;}).reduce(function(s,x){return s+(Number(x.valor_credito)||0);},0);});
     var maxv=Math.max.apply(null,serie.concat([1]));
     document.getElementById("view").innerHTML=topbar("Produtividade","Comparativo de vendas, crédito e negócios fechados.","")+
@@ -2951,9 +2988,9 @@ window.APP=(function(){
         kpi("Clientes para 1º contrato",semContrato.length,"oportunidade de 1ª venda","")+
       '</div>'+
       '<div class="card'+(atrasoTot?" al-b":"")+'"><h2>Cobrança — receita parada</h2><div class="csub">Parcelas vencidas priorizadas por dias de atraso. Cobre com 1 toque no WhatsApp.</div>'+
-        (atras.length?('<div class="big neg" style="font-size:1.6rem">'+BRL(atrasoTot)+'</div><div style="color:var(--muted);font-size:.8rem;margin-bottom:8px">total em atraso · '+atras.length+' parcela(s)'+(atras.length>12?" · exibindo as 12 mais críticas":"")+'</div>'+cobranca):'<div class="empty">Carteira saudável: todas as parcelas vencidas estão pagas.</div>')+'</div>'+
+        (atras.length?('<div class="big neg" style="font-size:1.6rem">'+BRL(atrasoTot)+'</div><div style="color:var(--muted);font-size:.8rem;margin-bottom:8px">total em atraso · '+atras.length+' parcela(s)'+(atras.length>12?" · exibindo as 12 mais críticas":"")+'</div>'+cobranca):(haParcelas()?'<div class="empty">Carteira saudável: todas as parcelas vencidas estão pagas.</div>':'<div class="empty">As parcelas vencidas aparecem aqui para a cobrança assim que os contratos ganharem o cronograma.</div>'))+'</div>'+
       '<div class="grid2"><div class="card"><h2>Recuperação de receita</h2><div class="csub">Quem vale um novo contato agora.</div>'+
-        (perdidas.concat(frios).slice(0,8).length?perdidas.concat(frios).slice(0,8).map(function(x){return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border2)"><div class="person"><div class="avatar-s">'+ini(x.titulo||clienteNome(x.cliente_id))+'</div><div><b>'+esc(x.titulo||clienteNome(x.cliente_id))+'</b><span>'+esc(x.etapa)+' · '+BRL(x.valor_credito)+'</span></div></div><button class="btn ghost sm" onclick="APP.go(\'vendas\')">Reabrir</button></div>';}).join(""):'<div class="empty">Todas as oportunidades estão em andamento.</div>')+'</div>'+
+        (perdidas.concat(frios).slice(0,8).length?perdidas.concat(frios).slice(0,8).map(function(x){return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border2)"><div class="person"><div class="avatar-s">'+ini(x.titulo||clienteNome(x.cliente_id))+'</div><div><b>'+esc(x.titulo||clienteNome(x.cliente_id))+'</b><span>'+esc(x.etapa)+' · '+BRL(x.valor_credito)+'</span></div></div><button class="btn ghost sm" onclick="APP.go(\'vendas\')">Reabrir</button></div>';}).join(""):(S.vendas.length||S.clientes.length?'<div class="empty">Todas as oportunidades estão em andamento.</div>':'<div class="empty">Oportunidades perdidas e leads frios aparecem aqui para um novo contato.</div>'))+'</div>'+
       '<div class="card"><h2>Máquina de vendas</h2><div class="csub">Jogadas de alavancagem para esta semana.</div>'+
         '<div style="display:grid;gap:9px">'+
         playbook("Peça indicação aos contemplados","Cliente contemplado está no auge da satisfação — o melhor momento para pedir 2 indicações qualificadas.",contemplados.length+" contemplado(s)")+
@@ -2970,7 +3007,7 @@ window.APP=(function(){
   /* ---- filtro de período + consultor (estado + faixas) ---- */
   var FIN_PER=[["mes","Mês atual"],["mes_ant","Mês anterior"],["trim","Trimestre"],["ano","Ano"],["tudo","Tudo"],["custom","Personalizado"]];
   function finSt(){if(!S._fin){var m=today().slice(0,7);S._fin={per:"mes",from:m+"-01",to:today(),cons:""};}return S._fin;}
-  function finRange(){var f=finSt(),d=new Date(),y=d.getFullYear(),mo=d.getMonth();
+  function finRange(){var f=finSt(),d=dHoje(),y=d.getFullYear(),mo=d.getMonth();
     function iso(dt){return dt.getFullYear()+"-"+pad2(dt.getMonth()+1)+"-"+pad2(dt.getDate());}
     if(f.per==="custom")return {from:(f.from||"1900-01-01"),to:(f.to||"2999-12-31")};
     if(f.per==="tudo")return {from:"1900-01-01",to:"2999-12-31"};
@@ -3103,11 +3140,11 @@ window.APP=(function(){
         '</div>'+
         '<div class="grid g-11 g-top">'+
         '<section class="card" aria-labelledby="crT"><h2 id="crT">Contas a receber</h2><div class="csub">Carteira em aberto por vencimento.</div>'+
-          (abertasAll.length?(agrow("Vencidas",ag.venc,"var(--danger)")+agrow("A vencer em até 30 dias",ag.d30,"var(--warn)")+agrow("De 31 a 60 dias",ag.d60,"var(--bar)")+agrow("De 61 a 90 dias",ag.d90,"var(--plum)")+agrow("Acima de 90 dias",ag.d90p,"var(--neutral)")):'<div class="empty">Carteira quitada: todas as parcelas estão pagas.</div>')+'</section>'+
-        '<section class="card" aria-labelledby="inT"><div class="card-h"><h2 id="inT">Inadimplência</h2>'+(atrasadas.length?'<span class="pill danger">'+ic("alert")+'Cobrar</span>':'<span class="pill ok">Em dia</span>')+'</div><div class="csub" style="margin-top:4px">Parcelas vencidas em aberto. Priorize a cobrança.</div>'+
+          (abertasAll.length?(agrow("Vencidas",ag.venc,"var(--danger)")+agrow("A vencer em até 30 dias",ag.d30,"var(--warn)")+agrow("De 31 a 60 dias",ag.d60,"var(--bar)")+agrow("De 61 a 90 dias",ag.d90,"var(--plum)")+agrow("Acima de 90 dias",ag.d90p,"var(--neutral)")):(haParcelas()?'<div class="empty">Carteira quitada: todas as parcelas estão pagas.</div>':'<div class="empty">As contas a receber aparecem aqui assim que o primeiro contrato ganhar o cronograma.</div>'))+'</section>'+
+        '<section class="card" aria-labelledby="inT"><div class="card-h"><h2 id="inT">Inadimplência</h2>'+(atrasadas.length?'<span class="pill danger">'+ic("alert")+'Cobrar</span>':(haParcelas()?'<span class="pill ok">Em dia</span>':'<span class="pill">A iniciar</span>'))+'</div><div class="csub" style="margin-top:4px">Parcelas vencidas em aberto. Priorize a cobrança.</div>'+
           (atrasadas.length?('<div class="big neg num">'+BRL(atrasoTot)+'</div><p class="card-s" style="margin-bottom:8px">'+atrasadas.length+' parcela(s) em '+Object.keys(byCon).length+' contrato(s)</p>'+
             Object.keys(byCon).map(function(cid){var b=byCon[cid];return '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--border2)"><div class="person"><div class="avatar-s">'+ini(conNome(cid))+'</div><div><b>'+esc(conNome(cid))+'</b><span>'+b.n+' parcela(s) · '+BRL(b.val)+'</span></div></div><button type="button" class="btn ghost sm" onclick="APP.abrirContrato(\''+cid+'\')">Abrir<span class="sr"> o contrato de '+esc(conNome(cid))+'</span></button></div>';}).join(""))
-            :'<div class="vazio"><span class="chip">'+ic("check-circle")+'</span><b>Carteira em dia</b><span>Todas as parcelas vencidas estão pagas.</span></div>')+'</section>'+
+            :(haParcelas()?'<div class="vazio"><span class="chip">'+ic("check-circle")+'</span><b>Carteira em dia</b><span>Todas as parcelas vencidas estão pagas.</span></div>':'<div class="vazio"><span class="chip">'+ic("check-circle")+'</span><b>Carteira pronta</b><span>As parcelas em atraso aparecem aqui para a cobrança.</span></div>'))+'</section>'+
         '</div>';
     }
     else if(sub==="pagar"){
@@ -3161,12 +3198,12 @@ window.APP=(function(){
   var PER=[["manha","Manhã","sunrise","09:00"],["tarde","Tarde","sun","14:00"],["noite","Noite","moon","19:30"]];
   var TST=[["pendente","Pendente","clock"],["andamento","Em andamento","refresh"],["concluida","Concluída","check-circle"]];
   function perDe(hora){var h=parseInt(String(hora||"09").slice(0,2),10);if(isNaN(h))h=9;return h<12?"manha":(h<18?"tarde":"noite");}
-  function perAgora(){var h=new Date().getHours();return h<12?"manha":(h<18?"tarde":"noite");}
+  function perAgora(){var h=horaSP();return h<12?"manha":(h<18?"tarde":"noite");}
   function perNome(p){for(var i=0;i<PER.length;i++)if(PER[i][0]===p)return PER[i][1];return p||"";}
   function perHora(p){for(var i=0;i<PER.length;i++)if(PER[i][0]===p)return PER[i][3];return "09:00";}
   function pad2(n){return (n<10?"0":"")+n;}
   function isoDe(d){return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());}
-  function segunda(off){var d=new Date();d.setHours(0,0,0,0);var w=d.getDay();d.setDate(d.getDate()+(w===0?-6:1-w)+(off||0)*7);return d;}
+  function segunda(off){var d=dHoje();var w=d.getDay();d.setDate(d.getDate()+(w===0?-6:1-w)+(off||0)*7);return d;}
   function agSab(){return !!(S.config&&S.config.extra&&S.config.extra.agenda_sabado);}
   function dur(seg){seg=Math.max(0,Math.round(seg||0));var d=Math.floor(seg/86400),h=Math.floor((seg%86400)/3600),m=Math.floor((seg%3600)/60);
     if(d)return d+"d "+h+"h"; if(h)return h+"h "+m+"min"; return m+"min";}
@@ -3371,9 +3408,9 @@ window.APP=(function(){
   var _CAL_MES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
   var TIPO_COR={reuniao:"var(--blue)",assembleia:"var(--vio)",tarefa:"var(--ok)",lembrete:"var(--chrome)",aniversario:"var(--rose)",vencimento:"var(--warn)",contemplacao:"var(--blue-l)"};
   var TIPO_LAB={reuniao:"Reunião",assembleia:"Assembleia",tarefa:"Tarefa",lembrete:"Lembrete",aniversario:"Aniversário",vencimento:"Vencimento",contemplacao:"Contemplação"};
-  function calSt(){if(!S._cal){var d=new Date();S._cal={y:d.getFullYear(),m:d.getMonth()};}return S._cal;}
+  function calSt(){if(!S._cal){var d=dHoje();S._cal={y:d.getFullYear(),m:d.getMonth()};}return S._cal;}
   function calNav(delta){var c=calSt(),d=new Date(c.y,c.m+delta,1);c.y=d.getFullYear();c.m=d.getMonth();renderCalendario();}
-  function calHoje(){var d=new Date();S._cal={y:d.getFullYear(),m:d.getMonth()};renderCalendario();}
+  function calHoje(){var d=dHoje();S._cal={y:d.getFullYear(),m:d.getMonth()};renderCalendario();}
   /* itens do calendário por dia (eventos + vencimentos agregados + contemplações) */
   function calItens(){
     var map={};
@@ -3512,10 +3549,10 @@ window.APP=(function(){
   function bemBoot(){bemReprog();if(!_bemTimer)_bemTimer=setInterval(bemTick,60000);}
   function renderBemestar(){
     var minhas=S.pausas.filter(function(p){return p.user_id===UID;});
-    var hoje=minhas.filter(function(p){return String(p.inicio).slice(0,10)===today();});
+    var hoje=minhas.filter(function(p){return dataSP(p.inicio)===today();});
     var abertaId=(hoje.find(function(p){return !p.fim;})||{}).id;
     var pr=bemLoad(), INTS=[15,20,30,40,45,60,90,120,180];
-    function selInt(k){return '<select class="bem-sel" aria-label="Frequência: '+esc(BEM_TP[k].nome)+'" onchange="APP.bemSetInt(\''+k+'\',this.value)">'+INTS.map(function(m){return '<option value="'+m+'"'+(Number(pr.tipos[k].intervalo)===m?" selected":"")+'>a cada '+(m<60?m+" min":(m/60)+"h"+(m%60?" "+(m%60)+"min":""))+'</option>';}).join("")+'</select>';}
+    function selInt(k){return '<select class="bem-sel" aria-label="Frequência: '+esc(BEM_TP[k].nome)+'" onchange="APP.bemSetInt(\''+k+'\',this.value)">'+INTS.map(function(m){return '<option value="'+m+'"'+(Number(pr.tipos[k].intervalo)===m?" selected":"")+'>a cada '+(m<60?m+" min":Math.floor(m/60)+"h"+(m%60?" "+(m%60)+"min":""))+'</option>';}).join("")+'</select>';}
     var linhas=BEM_ORD.map(function(k){var t=BEM_TP[k],on=pr.tipos[k].on;return '<div style="display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--border2);flex-wrap:wrap">'+
       '<span class="bem-ic">'+ic(t.e)+'</span>'+
       '<div style="flex:1;min-width:140px"><div class="v-head" style="font-weight:700;font-size:.92rem">'+esc(t.nome)+'</div><div style="font-size:.8rem;color:var(--muted)">'+esc(t.msgs[0])+'</div></div>'+
@@ -3567,7 +3604,8 @@ window.APP=(function(){
       var st=inativo?'<span class="badge b-rose">Inativo</span>':'<span class="badge b-ok">Ativo</span>';
       var acoes=podeGerir?('<div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap">'+
         '<button type="button" class="btn ghost sm" onclick="APP.equipeEditar(\''+m.id+'\')">'+ic("sliders")+'Editar<span class="sr"> '+esc(m.nome||"")+'</span></button>'+
-        '<button type="button" class="btn ghost sm" onclick="APP.equipeToggle(\''+m.id+'\')">'+(inativo?ic("check")+"Reativar":ic("lock")+"Desativar")+'<span class="sr"> '+esc(m.nome||"")+'</span></button></div>'):'';
+        /* o próprio acesso e o do único gestor ativo ficam sem o botão Desativar (a trava em equipeToggle segue valendo) */
+        ((inativo||(m.id!==(S.member&&S.member.id)&&!_soUmGestorFull(m.id)))?'<button type="button" class="btn ghost sm" onclick="APP.equipeToggle(\''+m.id+'\')">'+(inativo?ic("check")+"Reativar":ic("lock")+"Desativar")+'<span class="sr"> '+esc(m.nome||"")+'</span></button>':'')+'</div>'):'';
       return '<tr'+(inativo?' style="opacity:.6"':'')+'><td><div class="person"><div class="avatar-s">'+ini(m.nome)+'</div><b>'+esc(m.nome||"—")+'</b></div></td>'+
         '<td>'+_perfilBadge(m)+'</td><td>'+st+'</td><td class="r">'+acoes+'</td></tr>';}).join("");
     var pend=(S.convites||[]).filter(function(c){return c.status==="pendente";});
@@ -3764,6 +3802,19 @@ window.APP=(function(){
   }
   /* ---------- Novidades (todas as versões, da mais recente para a mais antiga) ---------- */
   var NOVIDADES=[
+    {v:"2.0.2",d:"09/12/2026",t:"Data certa à noite, gráficos claros e primeiros passos guiados",i:[
+      "A data de hoje segue o horário de Brasília o dia inteiro: depois das 21h a Agenda, o Calendário, os formulários e as parcelas do dia continuam no dia certo.",
+      "Saudação, data do topo, horário de chegada dos leads e data dos documentos emitidos seguem o horário de Brasília em qualquer aparelho.",
+      "Gráficos que aguardam o primeiro valor mostram o eixo limpo e a frase de primeiro uso; nos demais, cada linha do eixo traz o valor exato em que está, como 0, 2 e 4.",
+      "O Funil por estágio do Painel indica a quantidade e o crédito de cada fase e, antes da primeira oportunidade, explica o que vai aparecer ali.",
+      "No lançamento de investimento, a verba do canal ganhou o nome Sem campanha (verba do canal) e, antes da primeira campanha ativa, a tela oferece o atalho Criar campanha. No relatório Desempenho por campanha, essa verba ganha linha própria, separada dos leads orgânicos, e o custo por lead de cada campanha conta só os leads dela.",
+      "Com a base no começo, Meu dia, Captação, Recuperação, A receber, Clientes e Contratos mostram o que vai aparecer em cada lugar.",
+      "Nova oportunidade e Novo contrato levam direto ao cadastro do primeiro cliente, com o atalho Cadastrar cliente.",
+      "Taxas e percentuais aparecem a partir do primeiro dado; até lá, o campo mostra um traço.",
+      "Bem-estar: intervalos escritos por extenso, como a cada 1h 30min.",
+      "A ficha do contrato mostra Visão completa do contrato, com administradora, grupo e cota.",
+      "Na Equipe, o botão Desativar aparece nas outras pessoas; o seu acesso e o do único gestor ativo ficam protegidos.",
+      "A Parceria monta a conta com todos os cadastros reunidos, inclusive os envios A revisar mais antigos, já na primeira abertura."]},
     {v:"2.0.1",d:"02/12/2026",t:"Desfazer no descarte, avisos que esperam você e listas completas",i:[
       "Descartou um lead por engano? O aviso traz o botão Desfazer por 8 segundos e o lead volta para a etapa em que estava.",
       "Avisos de erro ficam na tela até você fechar, com tempo para ler o motivo; o mesmo erro repetido aparece num aviso só, com a contagem.",
@@ -3981,7 +4032,7 @@ if(document.readyState!=="loading")APP.boot();
 </script>
 <script>
 /* VERSÃO DO APP — bumpar a CADA deploy. É por este número que o push compara. */
-window.APP_VERSION = '2.0.1';   /* §14.2: nunca const */
+window.APP_VERSION = '2.0.2';   /* §14.2: nunca const */
 
 /* PUSH DE ATUALIZAÇÃO — padrão VIZIO §14.
    Publicar não é entregar: entregue é quando o código novo roda no navegador do cliente.

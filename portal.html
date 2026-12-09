@@ -146,7 +146,8 @@ h1[tabindex="-1"]:focus{outline:none}
   function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
   function dBR(s){if(!s)return "—";var p=String(s).slice(0,10).split("-");return p.length===3?(p[2]+"/"+p[1]+"/"+p[0]):s;}
   function primeiro(s){return String(s||"").trim().split(/\s+/)[0]||"";}
-  function hoje(){return new Date().toISOString().slice(0,10);}
+  /* hoje = data de Brasília (das 21h à meia-noite o UTC já é o dia seguinte); igual ao hojeSP() da Central */
+  function hoje(){var d=new Date();try{return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).format(d);}catch(_){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}}
   function addMeses(iso,m){var d=new Date((String(iso).slice(0,10))+"T00:00:00");if(isNaN(d))return null;d.setMonth(d.getMonth()+m);return d;}
   function mesAno(d){return d?d.toLocaleDateString("pt-BR",{month:"long",year:"numeric"}):"—";}
   function q(name){var m=new RegExp("[?&]"+name+"=([^&]+)").exec(location.search);return m?decodeURIComponent(m[1]):"";}
@@ -154,7 +155,7 @@ h1[tabindex="-1"]:focus{outline:none}
   var WA_ELITE="5571993489578", WA_ELITE_TXT="(71) 99348-9578";
   function waElite(txt){return "https://wa.me/"+WA_ELITE+"?text="+encodeURIComponent(txt);}
   // Versão do portal (aparece no rodapé; serve para conferir o que está no ar)
-  var PORTAL_VERSION="2026.12.09-v3";
+  var PORTAL_VERSION="2026.12.09-v4";
   document.getElementById("ver").textContent="Portal do cliente · versão "+PORTAL_VERSION;
   function err(titulo,msg,botao,txtWa,repetir,icone){
     var c=document.getElementById("content");
