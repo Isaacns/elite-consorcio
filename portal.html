@@ -6,11 +6,11 @@
 <meta name="referrer" content="no-referrer">
 <title>Acompanhe seu processo · Elite Consultoria e Consórcios</title>
 <meta name="theme-color" content="#C9A85C">
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest-portal.json">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="Elite Consórcios">
+<meta name="apple-mobile-web-app-title" content="Meu consórcio">
 <link rel="apple-touch-icon" href="favicon-180.png">
 <link rel="icon" href="favicon-32.png" sizes="32x32">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,10 +19,11 @@
 :root{
   /* Elite Consultoria e Consórcios — branding board (reskin do Vizio Consórcio):
      ouro #C9A85C · champagne #E6D08A · ouro antigo #A8863B · cromado #C9CBD1 · preto #0A0A0B */
-  --blue:#C9A85C;--blue-l:#E6D08A;--blue-d:#A8863B;--chrome:#C9CBD1;
+  --gold:#C9A85C;--gold-l:#E6D08A;--gold-d:#A8863B;--chrome:#C9CBD1;
   --bg:#0A0A0B;--bg2:#141416;--surface:#1A1A1E;--surface2:#242429;--border:#34343B;--border2:#202024;
   --text:#E9E4DA;--head:#FBF7EF;--muted:#A7A39B;--muted2:#8E8A80;--soft:rgba(201,168,92,.16);
-  --ok:#4ADE80;--ok-bg:rgba(22,163,74,.16);--ok-bd:#1F7A48;--gold:#C9A85C;--warn:#FBBF24;--warn-bg:rgba(217,119,6,.16);
+  --white:#fff;--gold-border:#5C4A22;--gold-glow:#2A2110;--warn-glow:#2A2210;--ok-glow:#1E2A12;
+  --ok:#4ADE80;--ok-l:#5BE49B;--ok-bg:rgba(22,163,74,.16);--ok-bd:#1F7A48;--warn:#FBBF24;--warn-bg:rgba(217,119,6,.16);
   --font:'Inter',system-ui,sans-serif;--font-display:'Chakra Petch','Inter',sans-serif;
 }
 .wm{font-family:'Michroma',sans-serif!important;letter-spacing:.14em!important}
@@ -40,56 +41,82 @@ h1,h2,h3,.wm{font-family:var(--font-display);letter-spacing:-.01em}
 .card,.celebrate,.reassure{animation:vzrise .5s ease both}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:9px}.brand img{height:26px;animation:vzpulse 2.8s ease-in-out infinite}
-.brand .wm{font-weight:400;letter-spacing:.26em;font-size:.98rem;color:var(--blue)}.brand small{display:block;font-weight:500;color:var(--blue);font-size:.56rem;letter-spacing:.24em;text-transform:uppercase;margin-top:2px}
-.empresa{font-size:.82rem;color:var(--muted)}.empresa b{color:#D7DEEC}
+.brand .wm{font-weight:400;letter-spacing:.26em;font-size:.98rem;color:var(--gold)}.brand small{display:block;font-weight:500;color:var(--gold);font-size:.56rem;letter-spacing:.24em;text-transform:uppercase;margin-top:2px}
+.empresa{font-size:.82rem;color:var(--muted);flex:1 1 0;min-width:0;text-align:right}.empresa b{color:var(--text)}
+.sair{display:inline-flex;align-items:center;justify-content:center;gap:4px;background:none;border:1px solid var(--border);color:var(--text);font:inherit;font-size:.82rem;padding:10px 14px;border-radius:10px;cursor:pointer;min-height:44px;min-width:44px}
+.sair[hidden]{display:none}
+.sair:hover{border-color:var(--gold-d)}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:16px}
-.hello{font-size:.9rem;color:var(--muted)}.hello b{color:#fff}
-h1.title{font-size:1.5rem;color:#fff;margin:4px 0 2px}
+.hello{font-size:.9rem;color:var(--muted)}.hello b{color:var(--white)}
+h1.title{font-size:1.5rem;color:var(--white);margin:4px 0 2px}
 .sub{color:var(--muted);font-size:.92rem}
 .badge{display:inline-block;font-size:.74rem;font-weight:700;padding:4px 12px;border-radius:20px}
-.b-blue{background:var(--soft);color:var(--blue-l)}.b-ok{background:var(--ok-bg);color:#5BE49B;border:1px solid var(--ok-bd)}
+.b-gold{background:var(--soft);color:var(--gold-l)}.b-ok{background:var(--ok-bg);color:var(--ok-l);border:1px solid var(--ok-bd)}
 .fin{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
-.fin div{background:var(--surface2);border:1px solid var(--border2);border-radius:12px;padding:13px 15px}
-.fin .l{font-size:.66rem;color:var(--muted2);text-transform:uppercase;letter-spacing:.04em;font-weight:700}
-.fin .v{font-size:1.02rem;color:#fff;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
-.fin .v.ok{color:#5BE49B}
+.fin>div{background:var(--surface2);border:1px solid var(--border2);border-radius:12px;padding:13px 15px;min-width:0;container-type:inline-size}
+.fin .l{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+.fin .v{font-size:1.02rem;color:var(--white);font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.fin .v.ok{color:var(--ok-l)}
+/* a partir de R$ 1 milhão a fonte acompanha a largura do cartão, para o número caber inteiro (o "R$" pode subir) */
+.fin .v.longo{font-size:min(1.02rem,11cqi)}
 .prog{margin-top:20px}
 .prog .lab{display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted);margin-bottom:7px;flex-wrap:wrap;gap:4px}
 .bar{height:14px;background:var(--border);border-radius:10px;overflow:hidden}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,#A8863B,#C9A85C 45%,#E6D08A);background-repeat:no-repeat;background-position:right;border-radius:10px;transform:translateX(-100%);transition:transform 1.1s cubic-bezier(.22,1,.36,1)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-d),var(--gold) 45%,var(--gold-l));background-repeat:no-repeat;background-position:right;border-radius:10px;transform:translateX(-100%);transition:transform 1.1s cubic-bezier(.22,1,.36,1)}
 .prog .fim{font-size:.78rem;color:var(--muted2);margin-top:8px}
-.next{margin-top:18px;background:linear-gradient(150% 130% at 85% 0%,#2A2110,#141416 60%);border:1px solid #5C4A22;border-radius:13px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.next.aberta{border-color:var(--warn);background:linear-gradient(150% 130% at 85% 0%,#2A2210,#141A26 60%)}
-.next .k{color:var(--muted);font-size:.82rem}.next .val{color:#fff;font-weight:800;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.next{margin-top:18px;background:linear-gradient(150% 130% at 85% 0%,var(--gold-glow),var(--bg2) 60%);border:1px solid var(--gold-border);border-radius:13px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.next.aberta{border-color:var(--warn);background:linear-gradient(150% 130% at 85% 0%,var(--warn-glow),var(--bg2) 60%)}
+.next .k{color:var(--muted);font-size:.82rem}.next .val{color:var(--white);font-weight:800;font-size:1.15rem;font-variant-numeric:tabular-nums}
 .note{font-size:.8rem;color:var(--warn);margin-top:10px;background:var(--warn-bg);border-radius:9px;padding:9px 12px}
 .mini{margin-top:14px}
 .mini .h{font-size:.72rem;color:var(--muted2);text-transform:uppercase;letter-spacing:.05em;font-weight:700;margin-bottom:8px}
-.mini .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border2);font-size:.86rem}
-.mini .row:last-child{border-bottom:none}.mini .row span{color:var(--muted)}.mini .row b{color:#fff;font-variant-numeric:tabular-nums}
+.mini .row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--border2);font-size:.86rem}
+.mini .row:last-child{border-bottom:none}.mini .row span{color:var(--muted)}.mini .row b{white-space:nowrap;color:var(--white);font-variant-numeric:tabular-nums}
 .journey{margin-top:8px}
 .step{display:flex;gap:14px;padding:12px 0}
 .dot{width:34px;height:34px;border-radius:50%;flex:0 0 34px;display:flex;align-items:center;justify-content:center;font-size:1rem;border:2px solid var(--border);background:var(--surface2);color:var(--muted2);position:relative}
-.step.done .dot{background:var(--ok-bg);border-color:var(--ok-bd);color:#5BE49B}
-.step.active .dot{background:var(--soft);border-color:var(--blue);color:#fff;box-shadow:0 0 0 4px var(--soft)}
+.step.done .dot{background:var(--ok-bg);border-color:var(--ok-bd);color:var(--ok-l)}
+.step.active .dot{background:var(--soft);border-color:var(--gold);color:var(--white);box-shadow:0 0 0 4px var(--soft)}
 .step .line{position:absolute;top:34px;left:50%;transform:translateX(-50%);width:2px;height:26px;background:var(--border)}
 .step:last-child .line{display:none}
-.step .txt b{color:#fff;font-size:.92rem;display:block}.step .txt span{color:var(--muted);font-size:.82rem}
-.step.done .txt b{color:#D7DEEC}
-.celebrate{background:linear-gradient(160% 140% at 80% 0%,#1E2A12 0%,#141A26 55%);border:1px solid var(--ok-bd);border-radius:16px;padding:26px;text-align:center;margin-bottom:16px;position:relative;overflow:hidden}
+.step .txt b{color:var(--white);font-size:.92rem;display:block}.step .txt span{color:var(--muted);font-size:.82rem}
+.step.done .txt b{color:var(--text)}
+.forte{color:var(--white)}.forte-ok{color:var(--ok-l)}.forte-txt{color:var(--text)}
+.jornada-t{font-size:1.05rem;color:var(--white);margin-bottom:4px}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.celebrate{background:linear-gradient(160% 140% at 80% 0%,var(--ok-glow) 0%,var(--bg2) 55%);border:1px solid var(--ok-bd);border-radius:16px;padding:26px;text-align:center;margin-bottom:16px;position:relative;overflow:hidden}
 .celebrate .big{font-size:2.6rem;animation:vzpulse 2.4s ease-in-out infinite}
-.celebrate h2{font-size:1.6rem;color:#fff;margin:6px 0}
-.celebrate p{color:#D7DEEC;font-size:.98rem;max-width:520px;margin:0 auto}
-.reassure{background:var(--surface);border:1px solid #5C4A22;border-radius:12px;padding:16px 18px;color:var(--text);font-size:.92rem;margin-bottom:16px}
-.reassure b{color:#fff}
+.celebrate h2{font-size:1.6rem;color:var(--white);margin:6px 0}
+.celebrate p{color:var(--text);font-size:.98rem;max-width:520px;margin:0 auto}
+.reassure{background:var(--surface);border:1px solid var(--gold-border);border-radius:12px;padding:16px 18px;color:var(--text);font-size:.92rem;margin-bottom:16px}
+.reassure b{color:var(--white)}
 .support{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.support .who{font-size:.86rem;color:var(--muted)}.support .who b{color:#fff}
-.cta{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(90deg,#A8863B,#C9A85C 45%,#E6D08A);color:#0A0A0B;font-weight:800;font-size:.9rem;text-decoration:none;padding:11px 18px;border-radius:11px;border:0;box-shadow:0 4px 16px rgba(201,168,92,.26);transition:transform .12s,filter .12s}
+.support .who{font-size:.86rem;color:var(--muted)}.support .who b{color:var(--white)}
+.cta{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(90deg,var(--gold-d),var(--gold) 45%,var(--gold-l));color:var(--bg);font-weight:800;font-size:.9rem;text-decoration:none;padding:11px 18px;min-height:44px;border-radius:11px;border:0;box-shadow:0 4px 16px rgba(201,168,92,.26);transition:transform .12s,filter .12s}
 .cta:hover{filter:brightness(1.07);transform:translateY(-1px)}
-a:focus-visible,button:focus-visible{outline:2px solid var(--blue-l);outline-offset:2px;border-radius:8px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--gold-l);outline-offset:2px;border-radius:8px}
+h1[tabindex="-1"]:focus{outline:none}
 .foot{text-align:center;color:var(--muted2);font-size:.78rem;margin-top:24px}
+.foot .ver{margin-top:6px;font-size:.7rem}
 .loading,.err{text-align:center;color:var(--muted);padding:60px 20px}
-.err b{color:#fff}
-@media(max-width:560px){.fin{grid-template-columns:1fr 1fr}}
+.err .ic{font-size:2rem}
+.err .err-t{display:block;font-family:var(--font);font-size:1rem;font-weight:700;letter-spacing:0;color:var(--white)}
+.err .msg{display:block;font-size:.9rem;max-width:440px;margin:8px auto 0}
+.err .acoes{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:22px}
+.err .tel{font-size:.82rem;color:var(--muted2)}
+.retry{background:none;border:1px solid var(--border);color:var(--text);font:inherit;font-size:.86rem;padding:10px 16px;border-radius:10px;cursor:pointer;min-height:44px}
+/* Confirmação do "Sair deste aparelho" */
+.dlg{margin:auto;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:16px;padding:22px;width:min(420px,calc(100vw - 32px));box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.dlg::backdrop{background:rgba(10,10,11,.72)}
+.dlg h2{font-size:1.15rem;color:var(--head);margin-bottom:8px}
+.dlg p{font-size:.9rem;color:var(--muted)}
+.dlg .dlg-acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.dlg .dlg-acoes>*{flex:1 1 150px;justify-content:center;cursor:pointer;font-family:inherit}
+@media(max-width:800px){.fin{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.card{padding:18px}.fin{gap:10px}.fin>div{padding:11px 12px}.fin .v{font-size:clamp(.8rem,4vw,.94rem)}
+  .brand{flex-basis:100%}.empresa{order:3;text-align:left;font-size:.78rem}.sair{order:4;font-size:.8rem;padding:10px 12px}}
+/* até 360 px: um pouco mais de largura útil no cartão, para "R$" e número de até R$ 999.999,99 caberem na mesma linha em 320 px */
+@media(max-width:360px){.fin{gap:8px}.fin>div{padding:11px 10px}}
 </style>
 </head>
 <body>
@@ -97,9 +124,15 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--blue-l);outline-off
   <div class="top">
     <div class="brand"><img src="elite-symbol.png" alt="Elite Consultoria e Consórcios"><div><span class="wm">ELITE</span><small>CONSULTORIA E CONSÓRCIOS</small></div></div>
     <div class="empresa" id="empresa"></div>
+    <button type="button" class="sair" id="sair" aria-haspopup="dialog" hidden>Sair deste aparelho</button>
   </div>
-  <div id="content"><div class="loading">Carregando seu acompanhamento…</div></div>
-  <div class="foot" id="foot"></div>
+  <div id="content"><div class="loading" role="status">Carregando seu acompanhamento…</div></div>
+  <dialog class="dlg" id="dlgSair" aria-labelledby="dlgSairT" aria-describedby="dlgSairD">
+    <h2 id="dlgSairT">Sair deste aparelho?</h2>
+    <p id="dlgSairD">Este aparelho esquece o seu link e o acompanhamento passa a abrir só pelo link que a Elite enviou pelo WhatsApp. Os seus dados continuam guardados com a Elite.</p>
+    <div class="dlg-acoes"><button type="button" class="cta" id="sairSim">Sair deste aparelho</button><button type="button" class="retry" id="sairNao" autofocus>Continuar aqui</button></div>
+  </dialog>
+  <div class="foot"><div id="foot"></div><div class="ver" id="ver"></div></div>
 </div>
 
 <script src="dados.js"></script>
@@ -109,30 +142,115 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--blue-l);outline-off
   "use strict";
   var CFG=(typeof DADOS!=="undefined"&&DADOS._cfg)?DADOS._cfg:{};
   function BRL(n){return "R$ "+(Number(n)||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function longo(n){return Math.abs(Number(n)||0)>=1e6?" longo":"";}
   function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
   function dBR(s){if(!s)return "—";var p=String(s).slice(0,10).split("-");return p.length===3?(p[2]+"/"+p[1]+"/"+p[0]):s;}
   function primeiro(s){return String(s||"").trim().split(/\s+/)[0]||"";}
-  function soDig(s){return String(s||"").replace(/\D/g,"");}
   function hoje(){return new Date().toISOString().slice(0,10);}
   function addMeses(iso,m){var d=new Date((String(iso).slice(0,10))+"T00:00:00");if(isNaN(d))return null;d.setMonth(d.getMonth()+m);return d;}
   function mesAno(d){return d?d.toLocaleDateString("pt-BR",{month:"long",year:"numeric"}):"—";}
   function q(name){var m=new RegExp("[?&]"+name+"=([^&]+)").exec(location.search);return m?decodeURIComponent(m[1]):"";}
-  function err(msg){document.getElementById("content").innerHTML='<div class="err"><div style="font-size:2rem">🔒</div><b>'+esc(msg)+'</b><br><span style="font-size:.88rem">Confira o link com a empresa que enviou o acompanhamento.</span></div>';}
+  // WhatsApp da Elite (o "contato" que vem do contrato é o telefone do próprio cliente)
+  var WA_ELITE="5571993489578", WA_ELITE_TXT="(71) 99348-9578";
+  function waElite(txt){return "https://wa.me/"+WA_ELITE+"?text="+encodeURIComponent(txt);}
+  // Versão do portal (aparece no rodapé; serve para conferir o que está no ar)
+  var PORTAL_VERSION="2026.12.09-v3";
+  document.getElementById("ver").textContent="Portal do cliente · versão "+PORTAL_VERSION;
+  function err(titulo,msg,botao,txtWa,repetir,icone){
+    var c=document.getElementById("content");
+    c.innerHTML='<div class="err" role="alert"><div class="ic" aria-hidden="true">'+(icone||"🔒")+'</div><h1 class="err-t" id="errT" tabindex="-1">'+esc(titulo)+'</h1>'+
+      '<span class="msg">'+esc(msg)+'</span><div class="acoes">'+
+      '<a class="cta" href="'+esc(waElite(txtWa))+'" target="_blank" rel="noopener"><span aria-hidden="true">💬</span> '+esc(botao)+'</a>'+
+      '<span class="tel">WhatsApp da Elite: '+WA_ELITE_TXT+'</span>'+
+      (repetir?'<button type="button" class="retry" id="retry">Tentar de novo</button>':'')+
+      '</div></div>';
+    var rb=document.getElementById("retry"); if(rb)rb.addEventListener("click",function(){carregar(true);});
+    document.getElementById("errT").focus({preventScroll:true});
+    atualizarSair();
+  }
+  function errSemLink(){err("Abra pelo link que a Elite enviou para você","O seu acompanhamento abre pelo link individual que a Elite manda pelo WhatsApp. Depois da primeira vez, ele abre direto por aqui.","Pedir meu link no WhatsApp","Olá! Quero receber o link do meu acompanhamento de consórcio.");}
+  function errLinkVencido(){err("Este link de acompanhamento foi desativado","A Elite envia um link novo para você pelo WhatsApp. É só pedir que a equipe responde.","Pedir um link novo no WhatsApp","Olá! O link do meu acompanhamento de consórcio foi desativado. Pode me enviar um link novo?");}
+  function errConexao(){err("Seu acompanhamento carrega em instantes","Confira a internet do aparelho e toque em “Tentar de novo”.","Falar com a Elite no WhatsApp","Olá! Quero falar sobre o meu consórcio.",true);}
 
-  var token=q("t");
-  if(!token){err("Link inválido.");return;}
-  if(!CFG.supabaseUrl||!window.supabase){err("Serviço indisponível no momento.");return;}
-  var SB=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{db:{schema:"consorcio"}});
+  // O link é a chave do acompanhamento. O aparelho guarda só o link (token) e a data da última abertura com o link
+  // (localStorage), e lembra por 30 dias a partir dessa data. Abrir sem ?t= (ícone, favorito, recarregar) usa o link
+  // guardado enquanto vale, sem renovar a data; só abrir pelo link (?t=) renova. Vencido, o aparelho esquece tudo.
+  // Fora do iPhone/iPad o ?t= sai da URL depois de conferido e guardado. iPhone/iPad: o ?t= fica, porque o ícone da
+  // Tela de Início grava a URL aberta e tem armazenamento próprio.
+  // Ícone do iPhone/iPad (navigator.standalone): ele reabre sempre com o ?t= gravado nele, então abrir pelo ícone com o
+  // link já guardado conta como abrir pelo ícone (sem renovar). No ícone os 30 dias contam da primeira abertura por ele.
+  // Armazenamento bloqueado: nada é guardado e o ?t= fica, para recarregar continuar abrindo.
+  // "Sair deste aparelho" apaga o link e a data. No ícone do iPhone fica só uma data, sem o link, para o ícone abrir
+  // na tela de saída (data da saída) ou na de prazo vencido (data "0") até ser removido.
+  var CHAVE="elite_portal_t", CHAVE_EM="elite_portal_t_em", PRAZO_MS=30*864e5;
+  function ler(k){try{return window.localStorage.getItem(k)||"";}catch(e){return "";}}
+  function gravar(k,v){try{window.localStorage.setItem(k,v);return true;}catch(e){return false;}}
+  function apagar(k){try{window.localStorage.removeItem(k);}catch(e){}}
+  function esquecer(t){if(t===undefined||ler(CHAVE)===t){apagar(CHAVE);apagar(CHAVE_EM);}}
+  function guardar(t){if(gravar(CHAVE,t)&&gravar(CHAVE_EM,String(Date.now()))&&ler(CHAVE)===t)return true;esquecer(t);return false;}
+  function ehIOS(){try{return /iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)||navigator.standalone===true;}catch(e){return true;}}
+  var iosIcone=navigator.standalone===true, vencido=false;
+  // Link guardado que ainda vale (até 30 dias depois da última abertura com o link); vencido ou com data inválida: esquece.
+  function lerGuardado(){var t=ler(CHAVE);if(!t)return "";var em=Number(ler(CHAVE_EM))||0,idade=Date.now()-em;
+    if(idade>=0&&idade<PRAZO_MS)return t;esquecer();vencido=true;if(iosIcone)gravar(CHAVE_EM,"0");return "";}
 
-  SB.rpc("portal_contrato",{p_token:token}).then(function(r){
-    if(r.error||!r.data){err("Não encontramos este acompanhamento.");return;}
-    render(r.data);
-  }).catch(function(){err("Não foi possível carregar agora.");});
+  var tokenUrl=q("t"), guardado=lerGuardado(), token=tokenUrl||guardado, valido="", SB=null;
+  // Ícone do iPhone fechado: pela saída (data da saída) ou pelo prazo vencido (data "0").
+  var fechadoIcone=iosIcone&&!ler(CHAVE)?ler(CHAVE_EM):"";
+  function atualizarSair(){document.getElementById("sair").hidden=!(valido||ler(CHAVE));}
+  function limparUrl(){try{if(location.search)history.replaceState(null,"",location.pathname+location.hash);}catch(e){}}
+  function errSaiu(){err("Pronto: este aparelho saiu do seu acompanhamento",(iosIcone?"Para concluir, remova o ícone “Meu consórcio” da Tela de Início. ":"")+"Para ver de novo, abra o link individual que a Elite enviou pelo WhatsApp.","Pedir meu link no WhatsApp","Olá! Quero receber o link do meu acompanhamento de consórcio.",false,"✓");}
+  function errVencido(){err("Abra de novo pelo link da Elite",iosIcone?
+    "Por segurança, o ícone “Meu consórcio” lembra o seu acompanhamento por 30 dias a partir da primeira abertura por ele. Para renovar: remova o ícone da Tela de Início, toque no link da conversa com a Elite no WhatsApp e adicione o ícone de novo pelo Safari.":
+    "Por segurança, este aparelho lembra o seu acompanhamento por 30 dias depois da última vez que você abriu o link. Toque no link da conversa com a Elite no WhatsApp e ele volta a abrir direto por aqui.","Pedir meu link no WhatsApp","Olá! Quero receber o link do meu acompanhamento de consórcio.",false,"🔑");}
+  function sair(){
+    esquecer(); token=""; valido="";
+    if(iosIcone)gravar(CHAVE_EM,String(Date.now()));
+    limparUrl();
+    document.getElementById("empresa").innerHTML=""; document.getElementById("foot").innerHTML="";
+    errSaiu();
+  }
+  var dlg=document.getElementById("dlgSair");
+  document.getElementById("sair").addEventListener("click",function(){
+    if(dlg&&typeof dlg.showModal==="function"){dlg.showModal();document.getElementById("sairNao").focus();}
+    else if(window.confirm("Sair deste aparelho? Para ver de novo, abra o link que a Elite enviou pelo WhatsApp."))sair();
+  });
+  document.getElementById("sairSim").addEventListener("click",function(){dlg.close();sair();});
+  document.getElementById("sairNao").addEventListener("click",function(){dlg.close();document.getElementById("sair").focus();});
+
+  function carregar(denovo){
+    if(!token){errSemLink();return;}
+    if(!CFG.supabaseUrl||!window.supabase){if(denovo){location.reload();return;}errConexao();return;}
+    if(!SB)SB=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{db:{schema:"consorcio"}});
+    if(denovo)document.getElementById("content").innerHTML='<div class="loading" role="status">Carregando seu acompanhamento…</div>';
+    atualizarSair();
+    // Resposta que chega depois do "Sair deste aparelho" (ou de outro pedido) é descartada: o sair() zera o token.
+    var pedido=token;
+    SB.rpc("portal_contrato",{p_token:pedido}).then(function(r){
+      if(pedido!==token)return;
+      if(r.error||!r.data){errConexao();return;}
+      // Link desativado ou trocado pela Elite: o aparelho esquece e explica. Outro erro preserva o link guardado.
+      if(LINK_OFF[r.data.erro]){esquecer(token);token="";valido="";errLinkVencido();return;}
+      if(r.data.erro){errConexao();return;}
+      valido=token;
+      // Só abrir pelo link (?t=) grava e renova a data; no ícone do iPhone, só a primeira abertura grava.
+      // Fora do iPhone/iPad o ?t= sai da URL quando ficou guardado.
+      if(token&&tokenUrl===token&&!(iosIcone&&guardado===token)&&guardar(token)&&!ehIOS())limparUrl();
+      render(r.data);
+      atualizarSair();
+      if(denovo){var h=document.querySelector("h1.title");if(h){h.setAttribute("tabindex","-1");h.focus({preventScroll:true});}}
+    }).catch(function(){if(pedido===token)errConexao();});
+  }
+  var LINK_OFF={nao_encontrado:1,desativado:1,invalido:1,expirado:1};
+  if(fechadoIcone==="0"){token="";errVencido();}
+  else if(fechadoIcone){token="";errSaiu();}
+  else if(!token&&vencido)errVencido();
+  else carregar(false);
 
   function render(d){
     var empresa=d.empresa||"sua consultoria";
     document.getElementById("empresa").innerHTML='Acompanhamento por <b>'+esc(empresa)+'</b>';
-    document.getElementById("foot").innerHTML=esc(empresa)+' · <b style="color:#9AA6BE">Tecnologia VIZIO</b>';
+    document.getElementById("foot").innerHTML=esc(empresa)+' · <b style="color:var(--muted)">Tecnologia VIZIO</b>';
     var tipoLabel=d.tipo==="financiamento"?"financiamento":"consórcio";
     var pagas=Number(d.pagas)||0, total=Number(d.total_parcelas)||0;
     var pct=total>0?Math.round(pagas/total*100):0;
@@ -141,8 +259,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--blue-l);outline-off
     var pago=Number(d.pago)||0, saldo=Number(d.saldo)||0;
     var fim=(d.data_adesao&&d.prazo_meses)?mesAno(addMeses(d.data_adesao,Number(d.prazo_meses)-1)):null;
     var emAberto=(!contemplado&&d.proxima&&d.proxima.vencimento&&String(d.proxima.vencimento).slice(0,10)<hoje());
-    var wa=null;
-    if(d.contato){var dig=soDig(d.contato);if(dig){if(dig.length<=11)dig="55"+dig;wa="https://wa.me/"+dig+"?text="+encodeURIComponent("Olá! Sou "+(d.cliente||"")+" e acompanho meu "+tipoLabel+" pela "+empresa+". Gostaria de falar sobre o meu plano.");}}
+    var wa=waElite("Olá! Sou "+(d.cliente||"")+" e acompanho meu "+tipoLabel+" pela "+empresa+". Gostaria de falar sobre o meu plano.");
     var nextHtml="";
     if(d.proxima&&!contemplado){
       nextHtml='<div class="next'+(emAberto?" aberta":"")+'"><div><div class="k">'+(emAberto?"Parcela em aberto":"Próxima parcela")+'</div><div class="val">'+BRL(d.proxima.valor)+'</div></div><div style="text-align:right"><div class="k">Vencimento</div><div class="val">'+dBR(d.proxima.vencimento)+'</div></div></div>'+
@@ -151,27 +268,27 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--blue-l);outline-off
     var html="";
 
     if(contemplado){
-      html+='<div class="celebrate"><div class="big">🎉🔑</div><h2>Você foi contemplado!</h2>'+
-        '<p>'+esc(primeiro(d.cliente))+', chegou o grande momento: sua carta de crédito de <b style="color:#fff">'+BRL(d.valor_credito)+'</b> foi <b style="color:#5BE49B">contemplada</b>'+(d.data_contemplacao?(' em <b style="color:#fff">'+dBR(d.data_contemplacao)+'</b>'):"")+'. É a conquista do seu '+esc(d.bem||"bem")+' saindo do papel. A '+esc(empresa)+' vai te guiar em cada passo daqui pra frente — você não está sozinho(a) nessa. Parabéns! 👏</p></div>';
+      html+='<div class="celebrate"><div class="big" aria-hidden="true">🎉🔑</div><h2>Você foi contemplado!</h2>'+
+        '<p>'+esc(primeiro(d.cliente))+', chegou o grande momento: sua carta de crédito de <b class="forte">'+BRL(d.valor_credito)+'</b> foi <b class="forte-ok">contemplada</b>'+(d.data_contemplacao?(' em <b class="forte">'+dBR(d.data_contemplacao)+'</b>'):"")+'. É a conquista do seu '+esc(d.bem||"bem")+' saindo do papel. A '+esc(empresa)+' vai te guiar daqui pra frente — nossa equipe acompanha você em cada passo. Parabéns! <span aria-hidden="true">👏</span></p></div>';
     }
 
     html+='<div class="card">'+
-      '<div class="hello">Olá, <b>'+esc(d.cliente||"cliente")+'</b> 👋</div>'+
-      '<h1 class="title">Seu '+tipoLabel+' está '+(contemplado?'<span style="color:#5BE49B">contemplado</span>':'em dia e avançando')+'</h1>'+
+      '<div class="hello">Olá, <b>'+esc(d.cliente||"cliente")+'</b> <span aria-hidden="true">👋</span></div>'+
+      '<h1 class="title">'+(contemplado?('Seu '+tipoLabel+' está <span class="forte-ok">contemplado</span>'):emAberto?('Seu '+tipoLabel+', passo a passo'):('Seu '+tipoLabel+' está em dia e avançando'))+'</h1>'+
       '<div class="sub">'+esc((d.bem?("Rumo ao seu "+d.bem):"Rumo à sua conquista"))+(d.administradora?(" · "+esc(d.administradora)):"")+(d.grupo?(" · Grupo "+esc(d.grupo)):"")+(d.cota?(" · Cota "+esc(d.cota)):"")+'</div>'+
       '<div class="fin">'+
-        '<div><div class="l">Carta de crédito</div><div class="v">'+BRL(d.valor_credito)+'</div></div>'+
-        '<div><div class="l">Já pago</div><div class="v ok">'+BRL(pago)+'</div></div>'+
-        '<div><div class="l">Saldo restante</div><div class="v">'+BRL(saldo)+'</div></div>'+
-        '<div><div class="l">Parcela</div><div class="v">'+BRL(d.parcela_base)+'</div></div>'+
+        '<div><div class="l">Carta de crédito</div><div class="v'+longo(d.valor_credito)+'">'+BRL(d.valor_credito)+'</div></div>'+
+        '<div><div class="l">Já pago</div><div class="v ok'+longo(pago)+'">'+BRL(pago)+'</div></div>'+
+        '<div><div class="l">Saldo restante</div><div class="v'+longo(saldo)+'">'+BRL(saldo)+'</div></div>'+
+        '<div><div class="l">Parcela</div><div class="v'+longo(d.parcela_base)+'">'+BRL(d.parcela_base)+'</div></div>'+
       '</div>'+
       (total>0?('<div class="prog"><div class="lab"><span>Progresso do plano</span><span>'+pagas+' de '+total+' parcelas · '+pct+'%</span></div><div class="bar"><i id="pbar"></i></div>'+
-        '<div class="fim">'+(restantes>0?("Faltam <b style=\"color:#D7DEEC\">"+restantes+"</b> parcela(s)"):"Plano quitado")+(fim&&!contemplado?(" · previsão de conclusão em <b style=\"color:#D7DEEC\">"+esc(fim)+"</b>"):"")+'</div></div>'):"")+
+        '<div class="fim">'+(restantes>0?("Faltam <b class=\"forte-txt\">"+restantes+"</b> parcela(s)"):"Plano quitado")+(fim&&!contemplado?(" · previsão de conclusão em <b class=\"forte-txt\">"+esc(fim)+"</b>"):"")+'</div></div>'):"")+
       nextHtml+
       '</div>';
 
     if(!contemplado){
-      html+='<div class="reassure">💙 <b>Fique tranquilo(a).</b> Cada parcela paga te aproxima da contemplação. Seu plano está sendo acompanhado de perto pela '+esc(empresa)+' — e assim que a sua vez chegar, você será o(a) primeiro(a) a saber, aqui mesmo. Estamos com você em cada etapa. 🤝</div>';
+      html+='<div class="reassure"><span aria-hidden="true">💛</span> <b>Fique tranquilo(a).</b> Cada parcela paga te aproxima da contemplação. Seu plano está sendo acompanhado de perto pela '+esc(empresa)+' — e assim que a sua vez chegar, você será o(a) primeiro(a) a saber, aqui mesmo. Estamos com você em cada etapa. <span aria-hidden="true">🤝</span></div>';
     }
 
     // próximas parcelas
@@ -184,18 +301,18 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--blue-l);outline-off
     // jornada
     var steps=[
       {ic:"📝",t:"Adesão ao plano",s:"Você deu o passo mais importante: começar.",done:true,active:false},
-      {ic:"📅",t:"Pagamentos em dia",s:pagas+" de "+(total||"—")+" parcelas — construindo sua conquista.",done:pagas>0,active:!contemplado},
-      {ic:"🎯",t:"Contemplação",s:contemplado?("Contemplado"+(d.data_contemplacao?(" em "+dBR(d.data_contemplacao)):"")+"! 🎉"):"Seu grande momento está a caminho.",done:contemplado,active:contemplado},
+      {ic:"📅",t:emAberto?"Pagamentos do plano":"Pagamentos em dia",s:pagas+" de "+(total||"—")+" parcelas — construindo sua conquista.",done:pagas>0,active:!contemplado},
+      {ic:"🎯",t:"Contemplação",s:contemplado?("Contemplado"+(d.data_contemplacao?(" em "+dBR(d.data_contemplacao)):"")+"!"):"Seu grande momento está a caminho.",done:contemplado,active:contemplado},
       {ic:"🔑",t:"Conquista do "+(d.bem||"bem"),s:contemplado?"A reta final para realizar seu sonho.":"O objetivo de tudo isso.",done:false,active:false}
     ];
-    html+='<div class="card"><h2 style="font-size:1.05rem;color:#fff;margin-bottom:4px">Sua jornada</h2><div class="sub" style="margin-bottom:10px">Onde você está e o que vem pela frente.</div><div class="journey">'+
-      steps.map(function(st){return '<div class="step '+(st.done?"done":"")+' '+(st.active?"active":"")+'"><div class="dot">'+(st.done?"✓":st.ic)+'<span class="line"></span></div><div class="txt"><b>'+esc(st.t)+'</b><span>'+esc(st.s)+'</span></div></div>';}).join("")+
+    html+='<div class="card"><h2 class="jornada-t">Sua jornada</h2><div class="sub" style="margin-bottom:10px">Onde você está e o que vem pela frente.</div><div class="journey">'+
+      steps.map(function(st){return '<div class="step '+(st.done?"done":"")+' '+(st.active?"active":"")+'"><div class="dot" aria-hidden="true">'+(st.done?"✓":st.ic)+'<span class="line"></span></div><div class="txt"><b>'+(st.done?'<span class="sr">Concluído: </span>':st.active?'<span class="sr">Etapa atual: </span>':'')+esc(st.t)+'</b><span>'+esc(st.s)+'</span></div></div>';}).join("")+
       '</div></div>';
 
     // suporte / contato
     if(wa||d.consultor){
       html+='<div class="card"><div class="support"><div class="who">'+(d.consultor?('Seu consultor: <b>'+esc(d.consultor)+'</b><br>'):"")+'<span style="color:var(--muted2);font-size:.82rem">Dúvidas sobre o seu plano? A gente te ajuda.</span></div>'+
-        (wa?('<a class="cta" href="'+esc(wa)+'" target="_blank" rel="noopener">💬 Falar com a '+esc(empresa)+'</a>'):"")+'</div></div>';
+        (wa?('<a class="cta" href="'+esc(wa)+'" target="_blank" rel="noopener"><span aria-hidden="true">💬</span> Falar com a '+esc(empresa)+'</a>'):"")+'</div></div>';
     }
 
     document.getElementById("content").innerHTML=html;
@@ -203,6 +320,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--blue-l);outline-off
   }
 })();
 </script>
+<script>window.VZ_ACCENT="#C9A85C";</script>
 <script src="aura.js?v=3"></script>
 </body>
 </html>
